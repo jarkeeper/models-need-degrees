@@ -18,7 +18,7 @@ def test_codex_never_sees_the_answer():
     assert [ids for _, ids in one] != [ids for _, ids in two]
 
 
-def test_marking_page_hides_ai_answers_until_all_are_marked(tmp_path, monkeypatch):
+def test_review_page_shows_codex_answers_and_every_dispute(tmp_path, monkeypatch):
     import json
 
     from degrees import label, review
@@ -36,12 +36,9 @@ def test_marking_page_hides_ai_answers_until_all_are_marked(tmp_path, monkeypatc
             [{"id": x["id"], "answer": answer, "evidence": 2, "parts_ok": True, "problem": ""}
              for x in f]))
     r = review.Review("t")
-    recent = sum(int(i.split("-")[0]) % 2 == 0 for i in r.blind)
-    assert len(r.blind) == 30 and recent == 15
-    for i in r.blind:
-        state = r.state()
-        assert state["part"] == 1
-        assert all(set(x) == {"id", "a", "b", "result", "sentences"} for x in state["items"])
-        r.mark(i, "down")
-    assert review.Review("t").state()["part"] == 2  # marks survive a restart
-    assert len(r.state()["items"]) == 40 and r.state()["items"][0]["luna"] == "down"
+    items = r.state()["items"]
+    assert len(r.sample) == 30 and sum(int(i.split("-")[0]) % 2 == 0 for i in r.sample) == 15
+    assert [x["id"] for x in items[:30]] == r.sample and len(items) == 40
+    assert all(x["suggested"] == "" for x in items)  # the two passes differ, so nothing is suggested
+    r.mark(items[0]["id"], "down")
+    assert review.Review("t").state()["marks"] == {items[0]["id"]: "down"}  # survives a restart
