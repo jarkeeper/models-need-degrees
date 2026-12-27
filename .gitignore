@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+# data that must never be published from here
+data/raw/
+data/private/
+runs/
+*.safetensors
+*.pt
+*.bin
+# local
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# held back until a privacy read is done
+research_notes/
+reports/
