@@ -18,7 +18,7 @@ def test_codex_never_sees_the_answer():
     assert [ids for _, ids in one] != [ids for _, ids in two]
 
 
-def test_review_page_shows_codex_answers_and_every_dispute(tmp_path, monkeypatch):
+def test_review_page_covers_the_sample_and_every_dispute(tmp_path, monkeypatch):
     import json
 
     from degrees import label, review
@@ -36,9 +36,15 @@ def test_review_page_shows_codex_answers_and_every_dispute(tmp_path, monkeypatch
             [{"id": x["id"], "answer": answer, "evidence": 2, "parts_ok": True, "problem": ""}
              for x in f]))
     r = review.Review("t")
-    items = r.state()["items"]
+    items = r.items()
     assert len(r.sample) == 30 and sum(int(i.split("-")[0]) % 2 == 0 for i in r.sample) == 15
     assert [x["id"] for x in items[:30]] == r.sample and len(items) == 40
     assert all(x["suggested"] == "" for x in items)  # the two passes differ, so nothing is suggested
-    r.mark(items[0]["id"], "down")
-    assert review.Review("t").state()["marks"] == {items[0]["id"]: "down"}  # survives a restart
+    (tmp_path / "t_decided.json").write_text(json.dumps([
+        {"id": x["id"], "answer": "down", "statement": "Pain fell.", "reason": "It says so.",
+         "sure": n != 3} for n, x in enumerate(items)]))
+    shown = r.state()["items"]
+    assert len(shown) == 40 and not shown[0]["sure"]
+    r.save([items[0]["id"]], True)
+    again = review.Review("t").state()  # survives a restart
+    assert again["wrong"] == [items[0]["id"]] and again["approved"] is True

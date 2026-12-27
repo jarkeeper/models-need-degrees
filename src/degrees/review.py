@@ -1,7 +1,8 @@
 """Local page for reviewing findings. Run: uv run python -m degrees.review <name>
 
-Shows Codex's answer to 30 sampled findings, then every finding where luna and the two Codex passes
-do not all agree. The reviewer sees the answers first, so this is a review and not a blind check.
+A plain list of the answers GPT 6.3 Astra settled on (scripts/codex_decide.py): 30 sampled findings
+and every finding where luna and the two earlier Codex passes did not all agree. The reviewer flags
+the wrong ones and approves the rest. They see the answers first, so this is not a blind check.
 """
 
 import json
@@ -81,50 +82,52 @@ class Review:
         return sorted(out, key=lambda x: order.get(x["id"], len(order)))
 
     def state(self) -> dict:
-        return {"items": self.items(), "marks": self.marks["review"]}
+        """Settled answers, the unsure ones first."""
+        settled = read(PRIVATE / f"{self.name}_decided.json", [])
+        items = [{**x, "sentences": self.item(x["id"])["sentences"]} for x in settled]
+        return {"items": sorted(items, key=lambda x: x["sure"]),
+                "wrong": self.marks.get("wrong", []), "approved": self.marks.get("approved", False)}
 
-    def mark(self, i: str, answer: str) -> None:
-        if i not in self.findings or answer not in ("up", "down", "none", "not_stated", "bad_parts"):
-            raise ValueError("unknown item or answer")
-        self.marks["review"][i] = answer
+    def save(self, wrong: list[str], approved: bool) -> None:
+        if not isinstance(approved, bool) or not set(wrong) <= set(self.findings):
+            raise ValueError("unknown item")
+        self.marks.update(wrong=sorted(set(wrong)), approved=approved)
         self.path.write_text(json.dumps(self.marks, indent=1))
 
 
 PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
-<title>Mark the findings</title><style>
-:root{color-scheme:light dark;--line:color-mix(in srgb,CanvasText 16%,Canvas);--soft:color-mix(in srgb,CanvasText 62%,Canvas)}
-body{font:16px/1.55 system-ui;margin:0 auto;max-width:760px;padding:28px 20px 170px}
-h1{font-size:20px;margin:0}p{margin:6px 0}.soft{color:var(--soft)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:20px 0;padding:16px 0;border-block:1px solid var(--line)}
-dt{color:var(--soft)}dd{margin:0;font-weight:600}.text p.hit{background:color-mix(in srgb,#e0a800 26%,Canvas);border-radius:4px}
-footer{position:fixed;inset:auto 0 0;background:Canvas;border-top:1px solid var(--line);padding:12px 20px}
-footer>div{max-width:760px;margin:auto}button{font:inherit;padding:9px 12px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:8px;background:Canvas;color:CanvasText;cursor:pointer}
-.quote{background:color-mix(in srgb,#e0a800 26%,Canvas);border-radius:4px;padding:8px 10px;margin:0 0 14px}.says{font-size:20px;font-weight:600;margin:0 0 10px}button.main{background:CanvasText;color:Canvas;font-weight:600}
-button:hover,button.on{border-color:CanvasText}button.on{font-weight:600}button:focus-visible{outline:2px solid Highlight}
-table{border-collapse:collapse;margin:0 0 18px}td,th{text-align:left;padding:4px 18px 4px 0;font-weight:400}th{color:var(--soft)}
-</style><h1 id=h></h1><p class=soft id=sub></p><main id=m></main><footer><div id=f></div></footer><script>
-const L={up:'Went up',down:'Went down',none:'No clear difference',not_stated:'Not stated',bad_parts:'Names are wrong'};
-let S,k=0;const $=i=>document.getElementById(i);
+<title>Review the answers</title><style>
+:root{color-scheme:light dark;--line:color-mix(in srgb,CanvasText 16%,Canvas);--soft:color-mix(in srgb,CanvasText 64%,Canvas)}
+body{font:16px/1.5 system-ui;margin:0 auto;max-width:720px;padding:32px 20px 120px}
+h1{font-size:24px;margin:0 0 6px;text-wrap:balance}h2{font-size:17px;margin:40px 0 4px}p{margin:0}.soft{color:var(--soft)}
+article{padding:18px 0;border-bottom:1px solid var(--line)}article>p:first-child{font-size:17px;font-weight:600}
+article.wrong>p:first-child{text-decoration:line-through;color:var(--soft)}
+.row{display:flex;gap:14px;align-items:center;margin-top:10px}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:Canvas;color:CanvasText;cursor:pointer}
+button:hover{border-color:CanvasText}button:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+button.link{border:0;padding:7px 0;color:var(--soft);text-decoration:underline}
+.full{margin-top:12px;color:var(--soft);font-size:15px}.full p{margin:4px 0}
+footer{position:fixed;inset:auto 0 0;background:Canvas;border-top:1px solid var(--line);padding:14px 20px}
+footer>div{max-width:720px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between}
+#ok{background:CanvasText;color:Canvas;font-weight:600}
+</style><h1>Do these look right?</h1><p class=soft>GPT 6.3 Astra read each trial and settled the answer. Mark any that look wrong, then approve the rest.</p>
+<main id=m></main><footer><div><span id=n class=soft></span><button id=ok></button></div></footer><script>
+const TITLE={unsure:['Worth a closer look','Astra said a careful reader could disagree with these.'],clear:['Clear answers',''],out:['Leave these out','The trial does not say, or the item was badly named.']};
+let S;const $=i=>document.getElementById(i);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-async function load(){S=await(await fetch('/state')).json();k=S.items.findIndex(x=>!S.marks[x.id]);if(k<0)k=0;draw()}
-function draw(){const m=$('m'),f=$('f');m.replaceChildren();f.replaceChildren();const n=S.items.length,d=S.items.filter(x=>S.marks[x.id]).length;
-const x0=S.items[k];
-$('h').textContent=x0&&!x0.sampled?'Where the AIs disagree':"Review Codex's answers";
-$('sub').textContent=n?(d==n?'All done. Tell Claude you have finished.':`${d} of ${n} reviewed. The first 30 are a sample, the rest are disagreements. Yellow is the sentence Codex used.`):'Nothing to review.';
-if(!n)return;
-const x=S.items[k],q=el('dl');for(const[a,b]of[['A',x.a],['B',x.b],['Result',x.result]])q.append(el('dt',a),el('dd',b));
-m.append(el('p',`Compared with B, what happened to the result with A? (${k+1} of ${n})`),q);
-m.append(el('p',x.suggested?'Codex says: '+L[x.suggested]:'Codex gave two different answers. Please choose.','says'));
-if(x.evidence)m.append(el('p',x.sentences[x.evidence-1],'quote'));
-{const t=el('table');for(const[a,b]of[['luna',L[x.luna]],...x.codex.map((c,i)=>['Codex '+(i+1),L[c.answer]+(c.parts_ok?'':' (names: '+c.problem+')')])]){const r=el('tr');r.append(el('th',a),el('td',b));t.append(r)}m.append(t)}
-const s=el('div',null,'text');x.sentences.forEach((y,i)=>s.append(el('p',y,x.evidence==i+1?'hit':'')));m.append(s);
-if(x.suggested){const b=el('button','Agree (Enter)','main');b.onclick=()=>mark(x.suggested);f.append(b)}
-Object.entries(L).forEach(([v,t],i)=>{const b=el('button',`${i+1}. ${t}`,S.marks[x.id]==v?'on':'');b.onclick=()=>mark(v);f.append(b)});
-f.append(el('br'));for(const[t,j]of[['Back',-1],['Next',1]]){const b=el('button',t);b.onclick=()=>go(j);f.append(b)}scrollTo(0,0)}
-function go(j){k=Math.min(S.items.length-1,Math.max(0,k+j));draw()}
-async function mark(v){const x=S.items[k];const r=await fetch('/mark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,answer:v})});
-if(!r.ok){alert('That did not save. Is the page still running?');return}S.marks[x.id]=v;if(S.items.every(y=>S.marks[y.id]))return draw();const w=S.items.findIndex((y,i)=>i>k&&!S.marks[y.id]);k=w<0?S.items.findIndex(y=>!S.marks[y.id]):w;draw()}
-onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const v=Object.keys(L)[e.key-1]||(e.key=='Enter'&&S.items[k].suggested);if(v){e.preventDefault();mark(v)}else if(e.key=='ArrowLeft')go(-1);else if(e.key=='ArrowRight')go(1)};load()
+const group=x=>!x.sure?'unsure':['not_stated','bad_parts'].includes(x.answer)?'out':'clear';
+async function save(wrong,approved){const r=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wrong,approved})}).catch(()=>null);
+if(!r||!r.ok){alert('That did not save. Is the page still running?');return}S.wrong=wrong;S.approved=approved;foot()}
+function foot(){const w=S.wrong.length,n=S.items.length;$('n').textContent=S.approved?'Saved. Tell Claude you have finished.':w?`${w} marked wrong`:`${n} answers`;
+$('ok').textContent=S.approved?'Approved':w?`Approve the other ${n-w}`:`Approve all ${n}`;$('ok').disabled=S.approved||!n}
+function card(x){const a=el('article',null,S.wrong.includes(x.id)?'wrong':''),r=el('div',null,'row'),b=el('button'),d=el('button','Show the trial summary','link'),f=el('div',null,'full');
+const name=()=>{b.textContent=S.wrong.includes(x.id)?'Undo':'Looks wrong'};name();f.hidden=true;x.sentences.forEach(y=>f.append(el('p',y)));
+b.onclick=async()=>{await save(S.wrong.includes(x.id)?S.wrong.filter(i=>i!=x.id):[...S.wrong,x.id],false);a.className=S.wrong.includes(x.id)?'wrong':'';name()};
+d.onclick=()=>{f.hidden=!f.hidden;d.textContent=f.hidden?'Show the trial summary':'Hide the trial summary'};
+r.append(b,d);a.append(el('p',x.statement),el('p',x.reason,'soft'),r,f);return a}
+fetch('/state').then(r=>r.json()).then(s=>{S=s;for(const g of['unsure','clear','out']){const l=S.items.filter(x=>group(x)==g);if(!l.length)continue;
+$('m').append(el('h2',`${TITLE[g][0]} (${l.length})`),el('p',TITLE[g][1],'soft'),...l.map(card))}foot()});
+$('ok').onclick=()=>save(S.wrong,true);
 </script>"""
 
 
@@ -155,9 +158,9 @@ def serve(name: str, port: int = 8765) -> None:
                 return
             try:
                 got = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                review.mark(got["id"], got["answer"])
+                review.save(got["wrong"], got["approved"])
                 self.reply(200, "{}", "application/json")
-            except (ValueError, KeyError):
+            except (ValueError, KeyError, TypeError):
                 self.reply(400, "{}", "application/json")
 
         def log_message(self, *args):

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from degrees.label import PRIVATE, RULES, load_jsonl, numbered
 
-MODEL, EFFORT, PER_BATCH, PARALLEL = "gpt-6.3-astra", "medium", 12, 6
+MODEL, EFFORT, PER_BATCH, PARALLEL = "gpt-6.3-astra", "xhigh", 5, 6
 PROMPT = f"""You are checking comparisons against medical trial summaries. Work only from the text
 below. Do not run commands, open files or search the web.
 
