@@ -26,6 +26,11 @@ treatment B.
 
 {RULES}
 - "not_stated": the summary does not report how A and B compared on this result.
+- If the text says only "better" or "improved" and does not show which way the amount moved, answer
+  "not_stated".
+
+Think each one through: find every sentence that mentions the result, check which groups it compares,
+and check which way the amount moved.
 
 Also give:
 - evidence: the number of the one sentence that best supports your answer, or 0 if not stated.
