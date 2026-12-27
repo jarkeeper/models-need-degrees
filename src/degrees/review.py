@@ -124,7 +124,7 @@ function card(x){const a=el('article',null,S.wrong.includes(x.id)?'wrong':''),r=
 const name=()=>{b.textContent=S.wrong.includes(x.id)?'Undo':'Looks wrong'};name();f.hidden=true;x.sentences.forEach(y=>f.append(el('p',y)));
 b.onclick=async()=>{await save(S.wrong.includes(x.id)?S.wrong.filter(i=>i!=x.id):[...S.wrong,x.id],false);a.className=S.wrong.includes(x.id)?'wrong':'';name()};
 d.onclick=()=>{f.hidden=!f.hidden;d.textContent=f.hidden?'Show the trial summary':'Hide the trial summary'};
-r.append(b,d);a.append(el('p',x.statement),el('p',x.reason,'soft'),r,f);return a}
+r.append(b,d);a.append(el('p',x.statement),el('p',x.reason+(!x.sure&&['not_stated','bad_parts'].includes(x.answer)?' Astra would leave this one out.':''),'soft'),r,f);return a}
 fetch('/state').then(r=>r.json()).then(s=>{S=s;for(const g of['unsure','clear','out']){const l=S.items.filter(x=>group(x)==g);if(!l.length)continue;
 $('m').append(el('h2',`${TITLE[g][0]} (${l.length})`),el('p',TITLE[g][1],'soft'),...l.map(card))}foot()});
 $('ok').onclick=()=>save(S.wrong,true);
