@@ -725,7 +725,7 @@
 "official": "train",
 "pool": "train",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "262",
@@ -733,7 +733,7 @@
 "official": "train",
 "pool": "train",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "263",
@@ -2349,7 +2349,7 @@
 "official": "test",
 "pool": "locked",
 "label": "up",
-"time_point": true
+"time_point": false
 },
 {
 "id": "1019",
@@ -2357,7 +2357,7 @@
 "official": "test",
 "pool": "locked",
 "label": "up",
-"time_point": true
+"time_point": false
 },
 {
 "id": "1021",
@@ -3613,7 +3613,7 @@
 "official": "validation",
 "pool": "validation",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "1367",
@@ -3621,7 +3621,7 @@
 "official": "validation",
 "pool": "validation",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "1370",
@@ -27469,7 +27469,7 @@
 "official": "train",
 "pool": "locked",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "8201",
@@ -27477,7 +27477,7 @@
 "official": "train",
 "pool": "locked",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "8202",
@@ -39141,7 +39141,7 @@
 "official": "test",
 "pool": "locked",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "11209",
@@ -43189,7 +43189,7 @@
 "official": "train",
 "pool": "locked",
 "label": "up",
-"time_point": true
+"time_point": false
 },
 {
 "id": "12562",
@@ -43197,7 +43197,7 @@
 "official": "train",
 "pool": "locked",
 "label": "up",
-"time_point": true
+"time_point": false
 },
 {
 "id": "12563",
@@ -43205,7 +43205,7 @@
 "official": "train",
 "pool": "locked",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "12564",
@@ -43213,7 +43213,7 @@
 "official": "train",
 "pool": "locked",
 "label": "up",
-"time_point": true
+"time_point": false
 },
 {
 "id": "12570",
@@ -44949,7 +44949,7 @@
 "official": "train",
 "pool": "train",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "13145",
@@ -44957,7 +44957,7 @@
 "official": "train",
 "pool": "train",
 "label": "none",
-"time_point": true
+"time_point": false
 },
 {
 "id": "13148",

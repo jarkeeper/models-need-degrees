@@ -25,13 +25,20 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/evidence-inference/annotations"
 SPLIT_SEED = 20261227
 LOCKED_TRAIN_ARTICLES = 600
+CLASSES = ["up", "down", "none"]
 LABELS = {"-1": "down", "0": "none", "1": "up"}
 _UNIT = r"(minute|hour|day|week|month|year|visit|time ?point|session|cycle)s?"
 TIME_POINT = re.compile(
-    r"\bbaseline\b|^\W*(before|prior to|pre)\b|^\W*pre-?(treatment|operative|intervention|test|dose)"
+    r"^\W*((at|from|the|own|their|versus) )*baseline( (value|level|score|measurement|period|data|visit)s?)?\W*$"
+    r"|\bbaseline\)?( \(BLF?\))?\W*$(?<!placebo at baseline)(?<!prisms at baseline)"
+    r"|^\W*(before|prior to|pre(?!-))\b|^\W*pre-(yoga|consultation)\W*$"
+    r"|^\W*(pre|post)-?(treatment|operative|operation|intervention|test|dose|training|exercise|surgery)(ly)?"
+    r"( (value|level|score|measurement|period|phase|state|status|time)s?)?\W*$"
+    r"|^\W*(at )?(enrol?lment|admission|study entry|randomi[sz]ation|recruitment|follow-?up)\W*$"
     r"|^\W*initial (value|level|measurement)s?\W*$"
-    rf"|^\W*(at |after |in )?(the )?((\d+|first|second|third|last) ?{_UNIT}|{_UNIT} \d+)"
-    r"( (after|of|post|following)( the)? ?(treatment|intervention|surgery|baseline|therapy|follow-?up)?)?\W*$",
+    rf"|^[\s('\"]*(at |after |in )?(the )?((\d+|first|second|third|last)[ -]?{_UNIT}|{_UNIT} \d+)"
+    r"( follow-?up)?( (after|of|post|following)( the)? ?(treatment|intervention|surgery|baseline|therapy"
+    r"|follow-?up|randomi[sz]ation|enrol?lment|training|injection)?)?\W*$",
     re.IGNORECASE,
 )
 
@@ -95,7 +102,7 @@ def build() -> list[dict]:
                 "a": p["Intervention"].strip(),
                 "b": p["Comparator"].strip(),
                 "result": p["Outcome"].strip(),
-                "time_point": is_time_point(p["Comparator"]),
+                "time_point": is_time_point(p["Comparator"]) or is_time_point(p["Intervention"]),
                 "evidence": spans,
                 "text": body,
             }

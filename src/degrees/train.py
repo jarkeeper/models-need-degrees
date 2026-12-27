@@ -69,7 +69,11 @@ def human_job(row: dict, rng, swapped: bool) -> skills.Question:
 
 def pick_labels(rows: list[dict], n: int, seed: int) -> list[dict]:
     """The same human labels for every version with this seed. The 50 are the first of the 250."""
-    return random.Random(f"labels-{seed}").sample(sorted(rows, key=lambda r: r["id"]), n)
+    if n > len(rows):
+        raise ValueError(f"asked for {n} labels, only {len(rows)} exist")
+    order = sorted(rows, key=lambda r: r["id"])
+    random.Random(f"labels-{seed}").shuffle(order)
+    return order[:n]
 
 
 def human_blocks(rows: list[dict], epochs: int, seed: int) -> list[list[skills.Question]]:

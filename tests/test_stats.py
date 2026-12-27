@@ -52,3 +52,18 @@ def test_false_alarms_and_real_gains():
 def test_holm():
     got = stats.holm({"a": 0.01, "b": 0.04, "c": 0.03})
     assert got == pytest.approx({"a": 0.03, "c": 0.06, "b": 0.06})
+
+
+def test_luck_of_the_seeds_alone_is_not_a_gain():
+    """The whole error comes from seeds here, which plain resampling gets wrong."""
+    rng, conf = np.random.default_rng(5), np.zeros((10, 40, 3, 3))
+    conf[..., [0, 1, 2], [0, 1, 2]] = 80
+    conf[..., 0, 1] = 20
+    alarms = 0
+    for _ in range(300):
+        x, y = conf.copy(), conf.copy()
+        shift = rng.normal(0, 4, 10)[:, None]
+        x[..., 0, 0] += shift
+        x[..., 0, 1] -= shift
+        alarms += stats.compare(x, y, stats.f1, draws=300)["p"] < 0.05
+    assert 0.02 <= alarms / 300 <= 0.085

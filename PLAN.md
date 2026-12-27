@@ -43,9 +43,10 @@ outcomes. That is six tests, corrected together. The same six at 50 labels are s
 | No useful gain | The top of the interval is below 3 points |
 | Otherwise | We cannot tell |
 
-Runs are compared seed by seed, and intervals resample articles and seeds. In simulations
-([results/power.json](results/power.json)), 10 seeds catch a true 3-point gain about half the time
-after correction, and 20 seeds about nine times in ten.
+Runs are compared seed by seed, and errors come from resampling articles and seeds. In simulations
+([results/power.json](results/power.json)), 10 seeds catch a true 3-point gain in macro F1 about eight
+times in ten at the strictest corrected threshold, and a 2-point gain about one time in three. With 20
+seeds, a 2-point gain is caught about eight times in ten.
 
 ## Limits
 

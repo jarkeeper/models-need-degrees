@@ -5,15 +5,16 @@ import random
 from sklearn.metrics import f1_score
 
 from degrees import skills
-from degrees.train import answer, human_job
+from degrees.data import CLASSES
 
-CLASSES = ["up", "down", "none"]
 WORD = {v: k for k, v in skills.JOB_OPTIONS.items()}
 
 
 def predict_job(model, enc, rows: list[dict], device) -> list[dict]:
     """For each question: the direct answer, the answer to the swapped question (as given, not
     flipped back) and the answer built from the model's own two skill answers."""
+    from degrees.train import answer, human_job
+
     asks, rng = [], random.Random(0)
     for r in rows:
         f = {"id": r["id"], **{k: r[k] for k in ("a", "b", "result")}}
@@ -48,6 +49,8 @@ def job_scores(rows: list[dict], got: list[dict]) -> dict[str, float]:
 
 def skill_scores(model, enc, tests: dict[str, list], device) -> dict[str, float]:
     """Share right, with each kind of answer counting equally where answers are fixed phrases."""
+    from degrees.train import answer
+
     out = {}
     for name, qs in tests.items():
         hits = {}

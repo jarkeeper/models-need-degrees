@@ -31,9 +31,33 @@ def test_wrong_options_never_state_the_result():
     assert len(wrong) >= 3
 
 
-def test_statistics_rule():
-    got = {s[:5]: real for s, real, _ in skills.p_sentences(TEXT)}
-    assert got == {"Pain ": True, "Sleep": False}
+def test_statistics_rule_and_that_it_gives_nothing_away():
+    assert [(p, real) for p, real, _ in skills.p_values(TEXT)] == [("p = 0.01", True), ("p = 0.40", False)]
+    assert skills.p_values("Pain fell (p ≤ 0.05). Sleep rose (p = 0.6e-3). Both (p = 0.3 x 10-4).") == []
+    q = skills.statistics(F, TEXT, random.Random(0))
+    assert "pain" not in q.ask.lower() and "sleep" not in q.ask.lower()
+
+
+def test_numbers_that_report_the_result_are_not_wrong_options():
+    extra = "Pain averaged 2 with drug X versus 6 with placebo at the end."
+    assert extra not in skills.distractors(F, TEXT.replace("Headache", extra + "\nHeadache"))
+    f = {**F, "result": "BMI"}
+    assert skills.states_result("BMI was lower with drug X than placebo.", f)
+
+
+def test_shape_never_hints_at_the_answer():
+    for label in ("up", "down", "none"):
+        for seed in range(20):
+            made = skills.skill_slots({**F, "label": label}, TEXT, seed)
+            assert [len(q.options) for q in made] == [3, 2, 2, 2, 4]
+
+
+def test_a_name_that_plays_two_parts_is_not_asked_about():
+    other = {**F, "id": "1-2", "a": "placebo", "b": "drug X", "result": "sleep"}
+    unclear = skills.unclear_names([F, other])["1"]
+    assert unclear == {"placebo", "drugx"}
+    asks = [skills.skill_slots(F, TEXT, s, unclear=unclear)[0].ask for s in range(20)]
+    assert all('"pain"' in x for x in asks)
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +89,7 @@ def test_answers_are_balanced_over_positions_and_swaps(pilot):
                 if sum(pos.values()) > 300:
                     assert max(pos.values()) / sum(pos.values()) < 1 / n + 0.08
     for name in ("skills", "job"):
-        ab = [q.swapped for b in v[name] for q in b if q.kind in ("job", "difference", "direction")]
+        ab = [q.swapped for b in v[name] for q in b if q.kind in ("job", "difference", "direction", "find")]
         assert 0.45 < sum(ab) / len(ab) < 0.55
 
 

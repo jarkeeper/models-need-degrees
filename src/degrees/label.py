@@ -83,7 +83,7 @@ EXTRACT_SCHEMA = {
             "also": {"type": "array", "items": {"type": "integer"}},
             "answer": ANSWER}}}},
 }
-P_VALUE = re.compile(r"\bp(?:[ -]?values?)?\s*(=|<|>|≤|≥|⩽|⩾)\s*(0?\.\d+)", re.I)
+P_VALUE = re.compile(r"\bp(?:[ -]?values?)?\s*(=|<|>|≤|≥|⩽|⩾)\s*(0?\.\d+)(?![\d.]|\s*[x×*e]\s*[-−]?\d)", re.I)
 
 
 class CapReached(RuntimeError):
@@ -125,6 +125,16 @@ def spent() -> float:
     return sum(json.loads(x)["usd"] for x in LEDGER.read_text().splitlines())
 
 
+def promised() -> float:
+    """Money held for batches that were sent and not yet charged, read from disk by every process."""
+    usd = 0.0
+    for state in PRIVATE.glob("*/batches.json"):
+        for n, part in enumerate(json.loads(state.read_text())):
+            if not (state.parent / f"out_{n}.jsonl").exists():
+                usd += part["rows"] * part.get("per_row", 0.00025) * 1.25
+    return usd
+
+
 def cost(tokens_in: int, tokens_out: int, tier: str) -> float:
     i, o = PRICE[tier]
     return (tokens_in * i + tokens_out * o) / 1e6
@@ -134,7 +144,7 @@ class Budget:
     """Holds money back before each call, so parallel calls cannot pass the cap together."""
 
     def __init__(self, cap: float = CAP):
-        self.cap, self.used, self.held = cap, spent(), 0.0
+        self.cap, self.used, self.held = cap, spent(), promised()
 
     def hold(self, usd: float) -> None:
         with _lock:
@@ -169,7 +179,7 @@ def run_live(kind: str, rows: list[dict], effort: str, budget: Budget, note: str
         body = request(kind, row, effort)
         worst = cost(len(json.dumps(body)) // 2, body["max_output_tokens"], "standard")
         budget.hold(worst)
-        usd = 0.0
+        usd = worst  # if the call dies we cannot know the charge, so count the most it could be
         try:
             r = api.responses.create(**body)
             usd = cost(r.usage.input_tokens, r.usage.output_tokens, "standard")
@@ -191,7 +201,7 @@ def p_contradicts(sentence: str, answer: str) -> bool:
     if len(got) != 1:
         return False
     sign, p = got[0][0], float(got[0][1])
-    if sign in "<≤⩽" and p <= 0.05:
+    if (sign == "<" and p <= 0.05) or (sign in "≤⩽" and p < 0.05):
         real = True
     elif sign == "=" and p != 0.05:
         real = p < 0.05
@@ -251,7 +261,7 @@ def submit_batch(kind: str, rows: list[dict], effort: str, name: str, per_row: f
         up = api.files.create(file=f, purpose="batch")
         b = api.batches.create(input_file_id=up.id, endpoint="/v1/responses",
                                completion_window="24h")
-        done.append({"id": b.id, "rows": len(rows[i : i + size])})
+        done.append({"id": b.id, "rows": len(rows[i : i + size]), "per_row": per_row})
         state.write_text(json.dumps(done))
 
 
@@ -280,8 +290,9 @@ def poll_batch(name: str, budget: Budget) -> dict[str, dict] | None:
             usage = [json.loads(x)["response"]["body"].get("usage") or {} for x in data.splitlines()]
             usd = cost(sum(u.get("input_tokens", 0) for u in usage),
                        sum(u.get("output_tokens", 0) for u in usage), "batch")
+            budget.settle(parts[n]["rows"] * parts[n].get("per_row", 0.00025) * 1.25, usd,
+                          f"{name} part {n}")
             f.write_text(data)
-            budget.settle(0.0, usd, f"{name} part {n}")
         for x in f.read_text().splitlines() if f.exists() else []:
             r = json.loads(x)
             body = r["response"]["body"]

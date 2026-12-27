@@ -70,6 +70,7 @@ def test_human_labels_are_shared_and_nested():
     rows = load("train")
     a, b = pick_labels(rows, 250, 3), pick_labels(rows, 250, 3)
     assert a == b and pick_labels(rows, 250, 4) != a
+    assert pick_labels(rows, 50, 3) == a[:50]
     blocks = human_blocks(a, 4, 3)
     time_points = {r["id"] for r in a if r["time_point"]}
     assert not any(q.swapped and q.source in time_points for bl in blocks for q in bl)

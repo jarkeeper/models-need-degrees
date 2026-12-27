@@ -2,36 +2,31 @@
  "parts": {
   "questions": 598,
   "guessing": 0.333,
-  "commonest_answer": 0.339,
-  "word_counting": 0.377
+  "word_counting": 0.383
  },
  "statistics": {
-  "questions": 136,
+  "questions": 170,
   "guessing": 0.5,
-  "commonest_answer": 0.816,
   "word_counting": 0.5
  },
  "difference": {
   "questions": 598,
   "guessing": 0.5,
-  "commonest_answer": 0.609,
   "word_counting": 0.5
  },
  "direction": {
   "questions": 364,
   "guessing": 0.5,
-  "commonest_answer": 0.055,
-  "word_counting": 0.478
+  "word_counting": 0.481
  },
  "find": {
-  "questions": 592,
+  "questions": 507,
   "guessing": 0.25,
-  "commonest_answer": 0.01,
-  "word_counting": 0.735
+  "word_counting": 0.74
  },
  "job, question only": {
-  "questions": 598,
+  "questions": 600,
   "guessing": 0.333,
-  "word_counting": 0.336
+  "word_counting": 0.351
  }
 }

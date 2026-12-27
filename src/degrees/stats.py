@@ -1,9 +1,10 @@
 """Intervals and p-values. Seeds are paired between versions; articles and seeds are both resampled."""
 
 import numpy as np
+from scipy.stats import t as student
 
 from degrees import skills
-from degrees.evaluate import CLASSES
+from degrees.data import CLASSES
 
 
 def tables(rows: list[dict], runs: list[list[dict]]) -> tuple[np.ndarray, np.ndarray]:
@@ -37,10 +38,15 @@ def share(both: np.ndarray) -> np.ndarray:
 def compare(x: np.ndarray, y: np.ndarray, score, draws: int = 10_000, seed: int = 0) -> dict:
     """x minus y, averaged over seeds, with a 95% interval and two-sided p-value.
 
+    Resampling gives the size of the error. The interval and p-value then use a t distribution whose
+    degrees of freedom depend on how much of that error comes from the few seeds (Satterthwaite).
+
     x and y are (seeds, articles, ...) counts from the same seeds and articles.
     """
     rng = np.random.default_rng(seed)
     seeds, arts = x.shape[:2]
+    if seeds < 2:
+        raise ValueError("at least two seeds are needed")
     flat_x, flat_y = x.reshape(seeds, arts, -1), y.reshape(seeds, arts, -1)
     shape = x.shape[2:]
     diff = score(x.sum(1)) - score(y.sum(1))
@@ -56,10 +62,17 @@ def compare(x: np.ndarray, y: np.ndarray, score, draws: int = 10_000, seed: int 
         # few seeds make plain resampling too narrow, so the seed part is widened to match
         boot[i : i + n] = centre + (np.take_along_axis(per_seed, pick, 1).mean(1) - centre) * (
             np.sqrt(seeds / (seeds - 1)))
-    low, high = np.quantile(boot, [0.025, 0.975])
-    tail = min((boot <= 0).sum(), (boot >= 0).sum())
-    return {"gain": float(diff.mean()), "low": float(low), "high": float(high),
-            "p": float(min(1.0, 2 * (tail + 1) / (draws + 1))), "by_seed": diff.tolist()}
+    if not np.isfinite(boot).all() or not np.isfinite(diff).all():
+        raise ValueError("a resample has no score: too few questions or articles")
+    gain, total = diff.mean(), boot.var(ddof=1)
+    if total == 0:
+        return {"gain": float(gain), "low": float(gain), "high": float(gain),
+                "p": 1.0 if gain == 0 else 0.0, "by_seed": diff.tolist()}
+    from_seeds = min(total, diff.var(ddof=1) / seeds)
+    df = total**2 / (from_seeds**2 / (seeds - 1) + (total - from_seeds) ** 2 / (arts - 1))
+    reach = student.ppf(0.975, df) * np.sqrt(total)
+    return {"gain": float(gain), "low": float(gain - reach), "high": float(gain + reach),
+            "p": float(2 * student.sf(abs(gain) / np.sqrt(total), df)), "by_seed": diff.tolist()}
 
 
 def holm(p: dict[str, float]) -> dict[str, float]:

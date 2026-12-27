@@ -1,5 +1,5 @@
 """Before any GPU time: how often would our test raise a false alarm, and how often would it catch a
-real gain, with the real locked questions? usage: power.py  (four processes, about a minute)"""
+real gain, with the real locked questions? usage: power.py  (four processes, under a minute)"""
 
 import json
 from concurrent.futures import ProcessPoolExecutor
@@ -9,7 +9,7 @@ import numpy as np
 from degrees import stats
 from degrees.data import ROOT, load
 
-ART, LAB, BASE, TRIES = None, None, 0.80, 48
+ART, LAB, BASE, TRIES = None, None, 0.80, 160
 
 
 def runs(rng, right, easy, seeds):
@@ -33,19 +33,20 @@ def trial(job):
     seed, gain, seeds = job
     rng = np.random.default_rng(seed)
     easy = rng.normal(0, 0.15, ART.max() + 1)[ART] + rng.normal(0, 0.15, len(ART))
-    r = stats.compare(runs(rng, BASE + gain, easy, seeds), runs(rng, BASE, easy, seeds), stats.f1, 400)
-    return r["p"], r["high"] - r["low"]
+    r = stats.compare(runs(rng, BASE + gain, easy, seeds), runs(rng, BASE, easy, seeds), stats.f1, 300)
+    return r["p"], r["high"] - r["low"], r["gain"]
 
 
 def main():
-    grid = [(g, s) for s in (10, 20) for g in (0.0, 0.01, 0.02, 0.03)]
+    grid = [(g, s) for s in (10, 20) for g in (0.0, 0.025, 0.04)]
     jobs = [(1000 * i + t, g, s) for i, (g, s) in enumerate(grid) for t in range(TRIES)]
     with ProcessPoolExecutor(4) as ex:
         got = list(ex.map(trial, jobs, chunksize=4))
     out = []
     for i, (g, s) in enumerate(grid):
-        p, w = zip(*got[i * TRIES : (i + 1) * TRIES], strict=True)
-        out.append({"true_gain_points": g * 100, "seeds": s, "tries": TRIES,
+        p, w, seen = zip(*got[i * TRIES : (i + 1) * TRIES], strict=True)
+        out.append({"gain_put_in": g * 100, "average_f1_gain_points": round(float(np.mean(seen)) * 100, 2),
+                    "seeds": s, "tries": TRIES,
                     "p_below_0.05": float(np.mean(np.array(p) < 0.05)),
                     "p_below_0.0083": float(np.mean(np.array(p) < 0.05 / 6)),
                     "interval_width_points": round(float(np.mean(w)) * 100, 2)})

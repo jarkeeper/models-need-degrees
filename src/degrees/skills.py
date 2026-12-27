@@ -22,6 +22,7 @@ JOB_WORDING = (
     "In {a} versus {b}, what did the trial find for {r}?",
     "Looking at {r}, how did {a} differ from {b}?",
 )
+KIND_OPTIONS = ("a treatment or group being compared", "the result being measured")
 PARTS_OPTIONS = {"a": "the treatment or group being studied",
                  "b": "the treatment or group it is compared with",
                  "result": "the result being measured"}
@@ -70,30 +71,36 @@ def parts(f, text, rng, which: str) -> Question:
     return make("parts", text, ask, PARTS_OPTIONS.values(), PARTS_OPTIONS[which], f["id"], rng)
 
 
-def p_sentences(text: str) -> list[tuple[str, bool, str]]:
-    """Sentences with exactly one p-value that the 0.05 rule can settle: (sentence, real, sign)."""
+def kind(f, text, rng, which: str) -> Question:
+    """The two-option stand-in for an empty slot. It depends on nothing but the names."""
+    right = KIND_OPTIONS[1] if which == "result" else KIND_OPTIONS[0]
+    return make("parts", text, f'In this trial, is "{f[which]}" a treatment or a result?',
+                KIND_OPTIONS, right, f["id"], rng)
+
+
+def p_values(text: str) -> list[tuple[str, bool, str]]:
+    """P-values that the 0.05 rule can settle: (as written, real difference, sign)."""
     out = []
     for s in sentences(text):
-        got = P_VALUE.findall(s)
-        if len(got) != 1:
-            continue
-        sign, p = got[0][0], float(got[0][1])
-        if sign == "=" and p != 0.05:
-            out.append((s, p < 0.05, sign))
-        elif sign in "<≤⩽" and p <= 0.05:
-            out.append((s, True, "<"))
-        elif sign in ">≥⩾" and p >= 0.05:
-            out.append((s, False, ">"))
+        for sign, number in P_VALUE.findall(s):
+            p, shown = float(number), f"p {sign} {number}"
+            if sign == "=" and p != 0.05:
+                out.append((shown, p < 0.05, "="))
+            elif (sign == "<" and p <= 0.05) or (sign in "≤⩽" and p < 0.05):
+                out.append((shown, True, "<"))
+            elif sign in ">≥⩾" and p >= 0.05:
+                out.append((shown, False, ">"))
     return out
 
 
 def statistics(f, text, rng) -> Question | None:
-    pool = p_sentences(text)
+    pool = p_values(text)
     exact = [x for x in pool if x[2] == "="]  # "<" and ">" give the answer away
     if not pool:
         return None
-    s, real, _ = rng.choice(exact or pool)
-    ask = f'Does the p-value in this sentence count as a clear difference? "{s}"'
+    shown, real, _ = rng.choice(exact or pool)
+    # only the number is quoted: its sentence would give away the answers to the later skills
+    ask = f"This trial reports {shown}. Does that count as a clear difference?"
     return make("statistics", text, ask, ("yes, it counts", "no, it does not"),
                 "yes, it counts" if real else "no, it does not", f["id"], rng)
 
@@ -116,11 +123,15 @@ def direction(f, text, rng, swapped=False) -> Question | None:
 
 
 def states_result(sentence: str, f: dict) -> bool:
-    """Shares the result's wording and says it moved or did not, so it could also be right."""
-    key = {w for w in re.findall(r"[a-z0-9]{4,}", f["result"].lower())} - COMMON
-    shared = {w for w in key if w[:6] in sentence.lower()}
-    return bool(shared) and len(shared) * 2 >= len(key) and any(
-        m.search(sentence) for m in MOVES.values())
+    """Shares the result's wording and could report it: it says the result moved, or gives numbers
+    or a comparison. Meant to refuse too many sentences rather than too few."""
+    names = re.findall(r"[a-z0-9]{2,}", f["result"].lower())
+    key = {w for w in names if len(w) > 2 and w not in COMMON} or set(names)
+    low = sentence.lower()
+    shared = {w for w in key if re.search(rf"\b{re.escape(w[:6])}", low)}
+    reports = re.search(r"\d|\b(versus|vs|than|compared|respectively|between)\b", low)
+    return len(shared) * 2 >= len(key) and bool(
+        reports or any(m.search(sentence) for m in MOVES.values()))
 
 
 def content_words(x: str) -> set[str]:
@@ -147,26 +158,33 @@ def distractors(f: dict, text: str) -> list[str]:
     return [x for *_, x in sorted(found, reverse=True)]
 
 
-def find(f, text, rng) -> Question | None:
+def find(f, text, rng, swapped=False) -> Question | None:
     wrong = distractors(f, text)
     if len(wrong) < 3:
         return None
     right = sentences(text)[f["evidence"] - 1]
-    ask = f"Which sentence reports how {f['a']} and {f['b']} compared on {f['result']}?"
-    return make("find", text, ask, (right, *rng.sample(wrong[:4], 3)), right, f["id"], rng)
+    a, b = (f["b"], f["a"]) if swapped else (f["a"], f["b"])
+    ask = f"Which sentence reports how {a} and {b} compared on {f['result']}?"
+    return make("find", text, ask, (right, *rng.sample(wrong[:4], 3)), right, f["id"], rng, swapped)
 
 
-def skill_slots(f: dict, text: str, seed: int, use_find: bool = True) -> list[Question]:
-    """Five questions in teaching order. An empty slot becomes another "name the parts" question."""
+def skill_slots(f: dict, text: str, seed: int, use_find: bool = True,
+                unclear: frozenset = frozenset()) -> list[Question]:
+    """Five questions in teaching order. An empty slot becomes another "name the parts" question.
+
+    Slot k has the same number of options for every finding, so the shape never hints at the answer.
+    unclear holds phrases that are A in one finding and B in another from the same trial.
+    """
     rng = random.Random(f"{seed}-{f['id']}")
     flip = rng.random() < 0.5  # one of the two A/B questions is swapped, the other is not
-    spare = ["a", "b", "result"]
-    rng.shuffle(spare)
-    spare += spare[:2]
-    made = [parts(f, text, rng, spare.pop(0)), statistics(f, text, rng),
-            difference(f, text, rng, flip), direction(f, text, rng, not flip),
-            find(f, text, rng) if use_find else None]
-    return [q or parts(f, text, rng, spare.pop(0)) for q in made]
+    role = [w for w in ("a", "b", "result") if norm(f[w]) not in unclear]
+    side = rng.choice("ab")
+    return [parts(f, text, rng, rng.choice(role)),
+            statistics(f, text, rng) or kind(f, text, rng, "result"),
+            difference(f, text, rng, flip),
+            direction(f, text, rng, not flip) or kind(f, text, rng, side),
+            find(f, text, rng, rng.random() < 0.5) if use_find
+            else parts(f, text, rng, rng.choice(role))]
 
 
 def job_slots(f: dict, text: str, seed: int) -> list[Question]:
@@ -222,21 +240,33 @@ def fake_slots(f: dict, text: str, seed: int, other: str, shape: list[int]) -> l
 
 
 def usable(f: dict, text: str) -> bool:
-    """The same findings must work in every version."""
+    """The same findings must work in every version, so each must fill every slot."""
     body = {len(x) for x in sentences(text) if len(x.split()) >= 6}
-    return len(body) >= 4 and norm(f["a"]) != norm(f["b"])
+    return len(body) >= 4 and norm(f["a"]) != norm(f["b"]) and len(distractors(f, text)) >= 3
+
+
+def unclear_names(findings: list[dict]) -> dict[str, frozenset]:
+    """Per trial, phrases that play more than one part across its findings."""
+    seen = {}
+    for f in findings:
+        for w in ("a", "b", "result"):
+            seen.setdefault(f["pmid"], {}).setdefault(norm(f[w]), set()).add(w)
+    return {p: frozenset(k for k, v in d.items() if len(v) > 1) for p, d in seen.items()}
 
 
 def versions(findings: list[dict], texts: dict[str, str], seed: int) -> dict[str, list[list[Question]]]:
     """First-stage questions as five blocks each. Block k holds slot k of every finding."""
     out = {k: [[] for _ in range(5)] for k in ("skills", "skills_no_find", "job", "fake")}
-    keep = [f for f in findings if usable(f, texts[f["pmid"]])]
+    unclear = unclear_names(findings)
+    keep = [f for f in findings if usable(f, texts[f["pmid"]])
+            and norm(f["result"]) not in unclear[f["pmid"]]]
     for n, f in enumerate(keep):
         text = texts[f["pmid"]]
         far = [keep[(n + len(keep) * k // 7) % len(keep)]["pmid"] for k in range(1, 7)]
         other = " ".join(texts[p] for p in far if p != f["pmid"])
-        real = skill_slots(f, text, seed)
-        slots = {"skills": real, "skills_no_find": skill_slots(f, text, seed, use_find=False),
+        names = unclear[f["pmid"]]
+        real = skill_slots(f, text, seed, unclear=names)
+        slots = {"skills": real, "skills_no_find": skill_slots(f, text, seed, False, names),
                  "job": job_slots(f, text, seed),
                  "fake": fake_slots(f, text, seed, other, [len(q.options) for q in real])}
         for name, qs in slots.items():
@@ -268,7 +298,8 @@ def skill_tests(rows: list[dict], seed: int = 0) -> dict[str, list[Question]]:
         out["parts"].append(parts(f, r["text"], rng, rng.choice(("a", "b", "result"))))
         out["difference"].append(difference(f, r["text"], rng, flip))
         out["direction"].append(direction(f, r["text"], rng, flip))
-        out["find"].append(find(f, r["text"], rng))
+        if not f["also"]:  # with several marked sentences it is unclear which one is right
+            out["find"].append(find(f, r["text"], rng, flip))
         if r["article"] not in done:
             done.add(r["article"])
             out["statistics"].append(statistics(f, r["text"], rng))

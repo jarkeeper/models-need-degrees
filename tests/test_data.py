@@ -40,7 +40,11 @@ def test_body_is_cut():
 def test_time_points():
     assert data.is_time_point("before treatment") and data.is_time_point("baseline")
     assert data.is_time_point("3 weeks after the intervention") and data.is_time_point("week 12")
-    for treatment in ("placebo", "ribavirin for 24 weeks", "No breakfast before exercise"):
+    for when in ("post-treatment", "at 6-month follow-up", "12 months after randomization",
+                 "at enrollment"):
+        assert data.is_time_point(when)
+    for treatment in ("placebo", "ribavirin for 24 weeks", "No breakfast before exercise",
+                      "preoperative antibiotics", "≥65 years", "Pre-exercise meal"):
         assert not data.is_time_point(treatment)
 
 

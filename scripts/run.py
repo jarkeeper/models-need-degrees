@@ -3,6 +3,7 @@
 One JSON file per run goes to results/runs/<config name>/. Weights stay in runs/ and are never released.
 """
 
+import hashlib
 import json
 import sys
 import time
@@ -27,7 +28,23 @@ def pick_findings(n: int, seed: int) -> tuple[list[dict], dict[str, str]]:
     texts = {r["pmid"]: r["text"] for r in load_jsonl(PRIVATE / "full_summaries.jsonl")}
     found = [f for f in load_jsonl(PRIVATE / "full_findings.jsonl")
              if skills.usable(f, texts[f["pmid"]])]
-    return random.Random(f"findings-{seed}").sample(found, min(n, len(found))), texts
+    if len(found) < n:
+        raise SystemExit(f"asked for {n} findings, only {len(found)} can be used")
+    return random.Random(f"findings-{seed}").sample(found, n), texts
+
+
+def fingerprint() -> str:
+    """Changes whenever the code that makes a result, or its data, changes."""
+    h = hashlib.sha256()
+    for f in [*sorted((ROOT / "src/degrees").glob("*.py")), Path(__file__),
+              *(PRIVATE / f"{x}.jsonl" for x in ("human", "full_summaries", "full_findings"))]:
+        h.update(f.name.encode() + (f.read_bytes() if f.exists() else b"missing"))
+    return h.hexdigest()
+
+
+def same_or_stop(old: dict, new: dict, where: Path) -> None:
+    if old != new:
+        raise SystemExit(f"{where} was made with other settings, code or data. Move it or rename the config.")
 
 
 def main(path: str) -> None:
@@ -42,13 +59,21 @@ def main(path: str) -> None:
     tests = skills.skill_tests(load("validation"))
     say = lambda x: print(time.strftime("%H:%M:%S"), x, flush=True)
 
+    base = {"code_and_data": fingerprint(), "revision": REVISION,
+            **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}}
     for version in cfg["versions"]:
+        made_by = {**base, "version": version}
         kind, size, lr1 = version["first"], version.get("findings", 0), version.get("lr_first", 0)
         if kind != "none" and kind not in FIRST:
             raise SystemExit(f"unknown version {kind}")
         for seed in cfg["seeds"]:
-            todo = [n for n in cfg["labels"] if not (
-                out / f"{version['name']}-{n}-{seed}.json").exists()]
+            todo = []
+            for n in cfg["labels"]:
+                done = out / f"{version['name']}-{n}-{seed}.json"
+                if done.exists():
+                    same_or_stop(json.loads(done.read_text())["made_by"], made_by, done)
+                else:
+                    todo.append(n)
             if not todo:
                 continue
             start, first = time.time(), {}
@@ -57,6 +82,7 @@ def main(path: str) -> None:
             if kind != "none":
                 if saved.exists():
                     state = torch.load(saved, map_location=device, weights_only=True)
+                    same_or_stop(json.loads(state["made_by"]), made_by, saved)
                     model.load_state_dict(state["model"])
                     first = json.loads(state["first"])
                 else:
@@ -71,7 +97,8 @@ def main(path: str) -> None:
                              "job_before_labels": predict_job(model, enc, test, device),
                              "seconds": time.time() - start}
                     part = saved.with_suffix(".part")
-                    torch.save({"model": model.state_dict(), "first": json.dumps(first)}, part)
+                    torch.save({"model": model.state_dict(), "first": json.dumps(first),
+                                "made_by": json.dumps(made_by)}, part)
                     part.rename(saved)
             begin = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             for n in todo:
@@ -81,7 +108,7 @@ def main(path: str) -> None:
                 steps = fit(model, enc, human_blocks(rows, version["epochs"], seed),
                             version["lr"], cfg["label_batch"], seed, device)
                 got = predict_job(model, enc, test, device)
-                res = {"config": name, "version": version, "labels": n, "seed": seed,
+                res = {"made_by": made_by, "config": name, "version": version, "labels": n, "seed": seed,
                        "model": MODEL, "revision": REVISION, "pool": cfg["test_pool"], "steps": steps,
                        "first_stage": first, "scores": job_scores(test, got),
                        "skills": skill_scores(model, enc, tests, device), "answers": got,

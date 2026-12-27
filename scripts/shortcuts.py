@@ -54,11 +54,10 @@ def main(name: str) -> None:
     out = {}
     for k in skills.SKILLS:
         train = [q for b in v["skills"] for q in b if q.kind == k]
-        common = Counter(q.options[q.answer] for q in tests[k]).most_common(1)[0][1] / len(tests[k])
         out[k] = {"questions": len(tests[k]), "guessing": round(1 / skills.OPTIONS[k], 3),
-                  "commonest_answer": round(common, 3), "word_counting": round(score(train, tests[k]), 3)}
+                  "word_counting": round(score(train, tests[k]), 3)}
     rng = random.Random(0)
-    job = [skills.job(f, r["text"], rng) for r in human if (f := skills.from_human(r))]
+    job = [skills.job(r, r["text"], rng) for r in human]
     out["job, question only"] = {"questions": len(job), "guessing": 0.333, "word_counting": round(
         score([q for b in v["job"] for q in b], job), 3)}
     print(json.dumps(out, indent=1))
