@@ -18,3 +18,4 @@ __pycache__/
 # held back until a privacy read is done
 research_notes/
 reports/
+.claude/
