@@ -1,0 +1,7 @@
+# Step 5: the job only, to see how much room there is. Validation only.
+test_pool = "validation"
+seeds = [0, 1, 2, 3, 4]
+labels = [50, 250, 1000]
+batch = 32
+label_batch = 16
+versions = [{ name = "job_only", first = "none", lr = 3e-5, epochs = 10 }]

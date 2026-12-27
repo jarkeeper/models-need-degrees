@@ -123,7 +123,10 @@ def write(rows: list[dict]) -> str:
 def load(pool: str | None = None) -> list[dict]:
     with open(ROOT / "data/private/human.jsonl") as fh:
         rows = [json.loads(x) for x in fh]
-    return [r for r in rows if pool in (None, r["pool"])]
+    out = [r for r in rows if pool in (None, r["pool"])]
+    if not out:
+        raise ValueError(f"no questions in a pool called {pool!r}")
+    return out
 
 
 if __name__ == "__main__":

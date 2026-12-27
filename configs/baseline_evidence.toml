@@ -1,0 +1,8 @@
+# Step 5: the same, given only the sentence with the evidence.
+evidence_only = true
+test_pool = "validation"
+seeds = [0, 1, 2, 3, 4]
+labels = [50, 250, 1000]
+batch = 32
+label_batch = 16
+versions = [{ name = "job_only", first = "none", lr = 3e-5, epochs = 10 }]

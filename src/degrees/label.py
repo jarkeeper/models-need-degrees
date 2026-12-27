@@ -262,7 +262,15 @@ def poll_batch(name: str, budget: Budget) -> dict[str, dict] | None:
     status = [api.batches.retrieve(p["id"]) for p in parts]
     print(time.strftime("%H:%M:%S"), [(b.status, b.request_counts.completed, b.request_counts.failed)
                                       for b in status], flush=True)
-    if any(b.status in ("validating", "in_progress", "finalizing", "cancelling") for b in status):
+    busy = sum(b.status in ("validating", "in_progress", "finalizing", "cancelling") for b in status)
+    refused = [n for n, b in enumerate(status) if b.status == "failed" and any(
+        e.code == "token_limit_exceeded" for e in (b.errors.data if b.errors else []))]
+    if refused and busy < 3:  # the queue was full, nothing ran and nothing was charged: send again
+        n = refused[0]
+        parts[n]["id"] = api.batches.create(input_file_id=status[n].input_file_id,
+                                            endpoint="/v1/responses", completion_window="24h").id
+        (folder / "batches.json").write_text(json.dumps(parts))
+    if busy or refused:
         return None
     out = {}
     for n, b in enumerate(status):
