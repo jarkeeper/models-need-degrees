@@ -57,6 +57,11 @@ How to list findings
 - Name A, B and the result as short phrases that make sense on their own, using the summary's words.
   Spell out what "group 1" or "the intervention" was. Never put the answer in these phrases: write
   "pain score", not "reduction in pain score" and not "lower pain score".
+- A and B must be two specific, different treatments or groups of people. Skip prediction models,
+  "all groups", "each other" and "other groups".
+- One result per finding. Do not join results that could move in different directions.
+- If the text says only "better" or "improved" and does not show whether the amount of the result
+  went up or down, skip it. An improved symptom score can be a lower number.
 - Cover different results, and include "none" findings as readily as "up" and "down" ones.
 - "evidence" is the number of the one sentence that best reports the finding, from the results if
   possible. "also" lists every other sentence that states or gives away the same finding, including

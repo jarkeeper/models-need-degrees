@@ -42,3 +42,9 @@ def test_time_points():
     assert data.is_time_point("3 weeks after the intervention") and data.is_time_point("week 12")
     for treatment in ("placebo", "ribavirin for 24 weeks", "No breakfast before exercise"):
         assert not data.is_time_point(treatment)
+
+
+def test_sentences_do_not_break_after_versus():
+    from degrees.text import sentences
+    assert len(sentences("Rates were 4% vs. 24% in all. Pain fell.")) == 2
+    assert len(sentences("Dose was 2 mg (e.g. 10 days). Smith et al. 2004 agreed.")) == 2

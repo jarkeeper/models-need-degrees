@@ -2,7 +2,8 @@
 
 import re
 
-_ABBREV = r"(?<!\bvs)(?<!\bi\.e)(?<!\be\.g)(?<!\bet al)(?<!\bNo)(?<!\bapprox)(?<!\bca)"
+_ABBREV = "".join(rf"(?<!\b{x}\.)" for x in (
+    "vs", "Vs", "VS", r"i\.e", r"e\.g", "et al", "No", "approx", "ca", "Dr", "Fig", "cf", "resp"))
 _SPLIT = re.compile(_ABBREV + r"(?<=[.!?])\s+(?=[A-Z0-9(\[])")
 
 
