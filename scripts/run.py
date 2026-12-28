@@ -3,8 +3,10 @@
 One JSON file per run goes to results/runs/<config name>/. Weights stay in runs/ and are never released.
 """
 
+import functools
 import hashlib
 import json
+import random
 import sys
 import time
 import tomllib
@@ -22,12 +24,16 @@ from degrees.train import fit, human_blocks, pick_labels
 FIRST = {"skills", "skills_no_find", "job", "fake", "blanks"}
 
 
-def pick_findings(n: int, seed: int) -> tuple[list[dict], dict[str, str]]:
-    import random
-
+@functools.cache  # slow to build, and the same for every version and seed
+def pool() -> tuple[list[dict], dict[str, str]]:
     texts = {r["pmid"]: r["text"] for r in load_jsonl(PRIVATE / "full_summaries.jsonl")}
     found = [f for f in load_jsonl(PRIVATE / "full_findings.jsonl")
              if skills.usable(f, texts[f["pmid"]])]
+    return found, texts
+
+
+def pick_findings(n: int, seed: int) -> tuple[list[dict], dict[str, str]]:
+    found, texts = pool()
     if len(found) < n:
         raise SystemExit(f"asked for {n} findings, only {len(found)} can be used")
     return random.Random(f"findings-{seed}").sample(found, n), texts
