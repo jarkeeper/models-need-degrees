@@ -114,4 +114,14 @@ report the same trial as a locked question, which would favour every version wit
 
 ## Locked files
 
-Draft: the commit and file hashes are added when the rules are locked.
+Locked on 28 December 2026, before any model answered the locked questions. Commit `15ae5dd94044537316a5937da40ae3111916de8dfe9504144aa9703e22116828`.
+The code refuses to run or score the final questions if any of these change.
+
+| What | SHA-256 |
+|---|---|
+| Code and data together | `71b9e4991141a49731601ecaa0540aeced6b492ed233807cad6a2c208ff94f7c` |
+| Doctors' questions | `d01d26d98c1fadd3f96fb4539937b15a2d5a0adfeaaee12246d9ee634308f4f8` |
+| `configs/final.toml` | `6c2f6a1e59ac0b854485838d4f138c3c71334d2916f8869d901b19152dec2e04` |
+| `PLAN.md` | `1862b5ce17457634dbb3b9498103145c623b60e22365ae2b5ca30ca1d83367ec` |
+| `scripts/analyse.py` | `3ea95b247514c97a84a7791f37e5622371a1b4137639512e6d072e64f99b23ac` |
+| `results/luna_validation.json` | `31d91c2ca8fc6d2c031c2316822cba603e8c28650c9e71cfe990649f324868f0` |
