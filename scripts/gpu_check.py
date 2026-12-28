@@ -3,6 +3,7 @@
 usage: gpu_check.py    Uses training questions only.
 """
 
+import dataclasses
 import json
 import random
 import time
@@ -47,5 +48,12 @@ out["after_one_pass_of_512_on_unseen"] = right(model, unseen)
 start = time.time()
 answer(model, enc, unseen, "cuda")
 out["answer_questions_per_second"] = round(len(unseen) / (time.time() - start), 1)
+
+model = pretrained().to("cuda")
+answers = [q.answer for q in many]
+rng.shuffle(answers)
+fit(model, enc, [[dataclasses.replace(q, answer=a) for q, a in zip(many, answers, strict=True)]] * 2,
+    3e-5, 32, 0, "cuda")
+out["scrambled_answers_on_unseen"] = right(model, unseen)
 print(json.dumps(out, indent=1))
 (ROOT / "results/gpu_check.json").write_text(json.dumps(out, indent=1))
