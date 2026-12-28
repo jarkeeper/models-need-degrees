@@ -1,0 +1,194 @@
+{
+ "baseline 50": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 65.4,
+   "spread": 3.1,
+   "each": [
+    69.7,
+    67.5,
+    62.7,
+    64.1,
+    63.0
+   ]
+  },
+  "both_ways": {
+   "mean": 38.3,
+   "spread": 5.9,
+   "each": [
+    40.9,
+    39.3,
+    45.2,
+    37.2,
+    29.1
+   ]
+  },
+  "mistakes_per_run": {
+   "opposite direction": 85.4,
+   "said a difference, there was none": 57.4,
+   "missed a real difference": 57.2
+  },
+  "right_but_fails_the_swap_per_run": 164.8,
+  "seconds_per_run": 43
+ },
+ "baseline 250": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 83.6,
+   "spread": 2.6,
+   "each": [
+    87.5,
+    85.2,
+    82.0,
+    82.2,
+    81.3
+   ]
+  },
+  "both_ways": {
+   "mean": 76.2,
+   "spread": 2.3,
+   "each": [
+    75.2,
+    79.1,
+    73.1,
+    77.2,
+    76.2
+   ]
+  },
+  "mistakes_per_run": {
+   "said a difference, there was none": 36.2,
+   "missed a real difference": 22.2,
+   "opposite direction": 36.6
+  },
+  "right_but_fails_the_swap_per_run": 48.2,
+  "seconds_per_run": 64
+ },
+ "baseline 1000": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 89.1,
+   "spread": 1.4,
+   "each": [
+    90.2,
+    89.4,
+    89.5,
+    86.7,
+    89.8
+   ]
+  },
+  "both_ways": {
+   "mean": 86.8,
+   "spread": 0.8,
+   "each": [
+    87.6,
+    86.0,
+    86.2,
+    86.2,
+    87.8
+   ]
+  },
+  "mistakes_per_run": {
+   "opposite direction": 26.2,
+   "said a difference, there was none": 25.8,
+   "missed a real difference": 10.8
+  },
+  "right_but_fails_the_swap_per_run": 20.4,
+  "seconds_per_run": 145
+ },
+ "baseline_evidence 50": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 75.5,
+   "spread": 2.9,
+   "each": [
+    75.3,
+    79.5,
+    71.7,
+    74.6,
+    76.5
+   ]
+  },
+  "both_ways": {
+   "mean": 47.2,
+   "spread": 3.1,
+   "each": [
+    47.8,
+    51.2,
+    47.1,
+    47.6,
+    42.6
+   ]
+  },
+  "mistakes_per_run": {
+   "opposite direction": 101.6,
+   "said a difference, there was none": 20.0,
+   "missed a real difference": 16.2
+  },
+  "right_but_fails_the_swap_per_run": 175.4,
+  "seconds_per_run": 26
+ },
+ "baseline_evidence 250": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 87.9,
+   "spread": 2.4,
+   "each": [
+    89.3,
+    85.2,
+    86.0,
+    91.1,
+    87.7
+   ]
+  },
+  "both_ways": {
+   "mean": 78.1,
+   "spread": 3.4,
+   "each": [
+    79.3,
+    73.6,
+    75.7,
+    82.1,
+    80.0
+   ]
+  },
+  "mistakes_per_run": {
+   "opposite direction": 41.0,
+   "said a difference, there was none": 19.2,
+   "missed a real difference": 8.8
+  },
+  "right_but_fails_the_swap_per_run": 64.2,
+  "seconds_per_run": 34
+ },
+ "baseline_evidence 1000": {
+  "runs": 5,
+  "macro_f1": {
+   "mean": 91.0,
+   "spread": 1.8,
+   "each": [
+    89.0,
+    91.7,
+    91.7,
+    89.5,
+    93.3
+   ]
+  },
+  "both_ways": {
+   "mean": 89.4,
+   "spread": 1.5,
+   "each": [
+    87.2,
+    90.7,
+    90.3,
+    88.4,
+    90.5
+   ]
+  },
+  "mistakes_per_run": {
+   "opposite direction": 22.6,
+   "said a difference, there was none": 20.6,
+   "missed a real difference": 8.6
+  },
+  "right_but_fails_the_swap_per_run": 16.8,
+  "seconds_per_run": 65
+ }
+}

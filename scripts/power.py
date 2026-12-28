@@ -9,14 +9,16 @@ import numpy as np
 from degrees import stats
 from degrees.data import ROOT, load
 
-ART, LAB, BASE, TRIES = None, None, 0.80, 160
+# SPREAD is set so that repeats differ by 2.6 points on 600 questions, as the baseline's five runs with
+# 250 labels did (results/baseline.json). It was 0.015, a guess, before the baseline.
+ART, LAB, BASE, SPREAD, TRIES = None, None, 0.84, 0.022, 160
 
 
 def runs(rng, right, easy, seeds):
     """(seeds, articles, 3, 3) counts. Models share which questions and articles are easy."""
     out = np.zeros((seeds, ART.max() + 1, 3, 3))
     for s in range(seeds):
-        p = np.clip(right + rng.normal(0, 0.015) + easy + rng.normal(0, 0.10, len(LAB)), 0, 1)
+        p = np.clip(right + rng.normal(0, SPREAD) + easy + rng.normal(0, 0.10, len(LAB)), 0, 1)
         ok = rng.random(len(LAB)) < p
         got = np.where(ok, LAB, (LAB + rng.integers(1, 3, len(LAB))) % 3)
         np.add.at(out[s], (ART, LAB, got), 1)

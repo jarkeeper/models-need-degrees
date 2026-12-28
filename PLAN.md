@@ -63,10 +63,28 @@ outcomes. That is six tests, corrected together. The same six at 50 labels are s
 | No useful gain | The top of the interval is below 3 points |
 | Otherwise | We cannot tell |
 
-Runs are compared seed by seed, and errors come from resampling articles and seeds. In simulations
-([results/power.json](results/power.json)), 10 seeds catch a true 3-point gain in macro F1 about eight
-times in ten at the strictest corrected threshold, and a 2-point gain about one time in three. With 20
-seeds, a 2-point gain is caught about eight times in ten.
+Runs are compared seed by seed, and errors come from resampling articles and seeds. The baseline showed
+that repeats differ by about 2.6 points on 600 questions, more than first assumed. With that spread, in
+simulations ([results/power.json](results/power.json)) at the strictest corrected threshold:
+
+| True gain in macro F1 | Caught with 10 seeds | Caught with 20 seeds |
+|---|---:|---:|
+| About 2 points | 19% | 54% |
+| About 3 points | 57% | 96% |
+
+So the final runs should use 20 seeds.
+
+## Baseline: job only, on validation
+
+Five runs each, as mean macro F1 ([results/baseline.json](results/baseline.json)).
+
+| Doctors' labels | Whole summary | Right both ways round | Evidence sentence only |
+|---|---:|---:|---:|
+| 50 | 65.4 | 38.3 | 75.5 |
+| 250 | 83.6 | 76.2 | 87.9 |
+| 1,000 | 89.1 | 86.8 | 91.0 |
+
+The label maker scores 93.7 on the same questions.
 
 ## Limits
 
