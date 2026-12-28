@@ -39,6 +39,12 @@ def pick_findings(n: int, seed: int) -> tuple[list[dict], dict[str, str]]:
     return random.Random(f"findings-{seed}").sample(found, n), texts
 
 
+@functools.lru_cache(maxsize=1)  # the same for every version with this size and seed
+def questions(n: int, seed: int) -> tuple[list[dict], dict[str, list]]:
+    found, texts = pick_findings(n, seed)
+    return found, skills.versions(found, texts, seed)
+
+
 def fingerprint() -> str:
     """Changes whenever the code that makes a result, or its data, changes."""
     h = hashlib.sha256()
@@ -67,12 +73,12 @@ def main(path: str) -> None:
 
     base = {"code_and_data": fingerprint(), "revision": REVISION,
             **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}}
-    for version in cfg["versions"]:
-        made_by = {**base, "version": version}
-        kind, size, lr1 = version["first"], version.get("findings", 0), version.get("lr_first", 0)
-        if kind != "none" and kind not in FIRST:
-            raise SystemExit(f"unknown version {kind}")
-        for seed in cfg["seeds"]:
+    for seed in cfg["seeds"]:  # seeds outside, so a run cut short still has whole seeds
+        for version in cfg["versions"]:
+            made_by = {**base, "version": version}
+            kind, size, lr1 = version["first"], version.get("findings", 0), version.get("lr_first", 0)
+            if kind != "none" and kind not in FIRST:
+                raise SystemExit(f"unknown version {kind}")
             todo = []
             for n in cfg["labels"]:
                 done = out / f"{version['name']}-{n}-{seed}.json"
@@ -92,8 +98,7 @@ def main(path: str) -> None:
                     model.load_state_dict(state["model"])
                     first = json.loads(state["first"])
                 else:
-                    found, texts = pick_findings(size, seed)
-                    made = skills.versions(found, texts, seed)
+                    found, made = questions(size, seed)
                     blocks = made["job" if kind == "blanks" else kind]
                     curve = [skill_scores(model, enc, tests, device)]
                     steps = fit(model, enc, blocks, lr1, cfg["batch"], seed, device, log=say,

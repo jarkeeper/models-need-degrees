@@ -3,7 +3,7 @@
 usage: gpu.py create | status | extend <hours to add> | delete
 
 Only the machine whose ID was saved by create is ever deleted, and only if its name still matches.
-A timer on this Mac deletes it after 3 hours unless extended, so the Mac must stay awake and online.
+A timer on this Mac deletes it after 15.5 hours unless extended, so the Mac must stay awake and online.
 """
 
 import json
@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 NAME, SIZE, REGION, IMAGE = "mnd-gpu-1", "gpu-6000adax1-48gb", "tor1", "gpu-h100x1-base"
-HOURS = 3
+HOURS = 15.5  # $24.34 at $1.57
 ROOT = Path(__file__).parents[1]
 STATE = ROOT / "data/private/gpu.json"
 ENV = dict(x.split("=", 1) for x in (ROOT / ".env").read_text().splitlines() if "=" in x)
