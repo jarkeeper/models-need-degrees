@@ -1,0 +1,13 @@
+# Step 6d: the chosen settings with 30000 findings. Made by scripts/pick_settings.py. Validation only.
+test_pool = "validation"
+seeds = [0, 1, 2]
+labels = [50, 250]
+batch = 32
+label_batch = 16
+versions = [
+  { name = "skills_first", first = "skills", findings = 30000, lr_first = 3e-05, lr = 3e-05, epochs = 10 },
+  { name = "skills_no_find", first = "skills_no_find", findings = 30000, lr_first = 3e-05, lr = 3e-05, epochs = 10 },
+  { name = "same_text", first = "blanks", findings = 30000, lr_first = 1e-05, lr = 3e-05, epochs = 10 },
+  { name = "job_first", first = "job", findings = 30000, lr_first = 0.0001, lr = 3e-05, epochs = 10 },
+  { name = "fake_skills", first = "fake", findings = 30000, lr_first = 1e-05, lr = 3e-05, epochs = 10 },
+]

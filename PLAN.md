@@ -101,6 +101,25 @@ The label maker scores 93.7 on the same questions.
 - The pilot stops the experiment only if skills are not learned, something is broken, or the cost is too
   high. Skills failing to win is not a reason to stop.
 
+## Pilot results, on validation
+
+Three seeds each, chosen settings, 30,000 findings (job only has none). All 114 runs finished. These
+are for decisions, not claims. Everything is in [results/pilot.json](results/pilot.json).
+
+| Version | 50 labels: macro F1 | Both ways round | 250 labels: macro F1 | Both ways round |
+|---|---:|---:|---:|---:|
+| Job first | 91.4 | 91.1 | 93.0 | 92.7 |
+| Skills first | 90.0 | 79.1 | 91.5 | 86.6 |
+| Skills without "find the sentence" | 90.2 | 81.8 | 90.4 | 87.4 |
+| Job only | 74.2 | 61.8 | 85.4 | 80.7 |
+| Same text | 71.7 | 51.0 | 84.4 | 76.0 |
+| Fake skills | 44.8 | 30.0 | 48.5 | 30.9 |
+
+- All five skills passed the bar for learned. Name the parts then faded, from 91% after its own block to
+  57% at the end of the first stage.
+- "Find the sentence" is not what makes the skills work: leaving it out changed little.
+- Fake skills did far worse than no first stage at all, so beating them is a weak test.
+
 ## Limits
 
 - It tests one model.

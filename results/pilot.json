@@ -1,0 +1,1515 @@
+{
+ "note": "validation only; settings were chosen on seeds 0 and 1 at 3,000 findings",
+ "3000_findings": {
+  "scores": {
+   "50": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 74.2,
+      "sd": 3.8,
+      "seeds": [
+       70.6,
+       73.9,
+       78.2
+      ]
+     },
+     "both_ways": {
+      "mean": 61.8,
+      "sd": 2.7,
+      "seeds": [
+       58.6,
+       63.3,
+       63.4
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 60.1,
+      "sd": 12.0,
+      "seeds": [
+       62.5,
+       47.1,
+       70.8
+      ]
+     }
+    },
+    "skills_first": {
+     "macro_f1": {
+      "mean": 82.3,
+      "sd": 0.3,
+      "seeds": [
+       82.1,
+       82.6,
+       82.1
+      ]
+     },
+     "both_ways": {
+      "mean": 69.5,
+      "sd": 1.1,
+      "seeds": [
+       68.3,
+       69.7,
+       70.5
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 87.3,
+      "sd": 0.8,
+      "seeds": [
+       87.2,
+       88.2,
+       86.5
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 86.1,
+      "sd": 1.5,
+      "seeds": [
+       87.1,
+       84.4,
+       86.9
+      ]
+     },
+     "both_ways": {
+      "mean": 74.7,
+      "sd": 1.2,
+      "seeds": [
+       75.5,
+       75.2,
+       73.3
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 86.5,
+      "sd": 1.0,
+      "seeds": [
+       85.5,
+       87.3,
+       86.8
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 68.7,
+      "sd": 4.8,
+      "seeds": [
+       74.0,
+       64.9,
+       67.1
+      ]
+     },
+     "both_ways": {
+      "mean": 48.3,
+      "sd": 8.8,
+      "seeds": [
+       57.6,
+       40.2,
+       47.1
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 57.5,
+      "sd": 6.2,
+      "seeds": [
+       62.0,
+       50.4,
+       60.2
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": 88.0,
+      "sd": 1.3,
+      "seeds": [
+       86.9,
+       89.5,
+       87.5
+      ]
+     },
+     "both_ways": {
+      "mean": 86.0,
+      "sd": 1.2,
+      "seeds": [
+       84.7,
+       86.9,
+       86.6
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 71.9,
+      "sd": 11.0,
+      "seeds": [
+       68.3,
+       84.2,
+       63.1
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 49.6,
+      "sd": 6.7,
+      "seeds": [
+       57.1,
+       47.7,
+       44.0
+      ]
+     },
+     "both_ways": {
+      "mean": 29.7,
+      "sd": 3.1,
+      "seeds": [
+       26.4,
+       30.2,
+       32.6
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 35.3,
+      "sd": 4.4,
+      "seeds": [
+       40.1,
+       31.6,
+       34.2
+      ]
+     }
+    }
+   },
+   "250": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 85.4,
+      "sd": 1.8,
+      "seeds": [
+       87.5,
+       84.7,
+       84.1
+      ]
+     },
+     "both_ways": {
+      "mean": 80.7,
+      "sd": 0.8,
+      "seeds": [
+       81.2,
+       81.0,
+       79.8
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 75.8,
+      "sd": 2.5,
+      "seeds": [
+       78.7,
+       74.6,
+       74.0
+      ]
+     }
+    },
+    "skills_first": {
+     "macro_f1": {
+      "mean": 88.0,
+      "sd": 1.0,
+      "seeds": [
+       87.3,
+       89.1,
+       87.5
+      ]
+     },
+     "both_ways": {
+      "mean": 82.6,
+      "sd": 0.5,
+      "seeds": [
+       82.1,
+       83.1,
+       82.6
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 88.9,
+      "sd": 0.7,
+      "seeds": [
+       88.1,
+       89.4,
+       89.2
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 87.7,
+      "sd": 1.2,
+      "seeds": [
+       88.9,
+       86.5,
+       87.8
+      ]
+     },
+     "both_ways": {
+      "mean": 82.5,
+      "sd": 1.9,
+      "seeds": [
+       83.1,
+       80.3,
+       84.0
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 87.6,
+      "sd": 1.0,
+      "seeds": [
+       87.8,
+       88.5,
+       86.6
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 84.2,
+      "sd": 2.5,
+      "seeds": [
+       86.3,
+       84.9,
+       81.5
+      ]
+     },
+     "both_ways": {
+      "mean": 75.2,
+      "sd": 3.8,
+      "seeds": [
+       76.4,
+       78.3,
+       71.0
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 71.3,
+      "sd": 3.9,
+      "seeds": [
+       72.4,
+       74.5,
+       67.0
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": 90.1,
+      "sd": 0.4,
+      "seeds": [
+       89.6,
+       90.1,
+       90.4
+      ]
+     },
+     "both_ways": {
+      "mean": 88.8,
+      "sd": 0.6,
+      "seeds": [
+       88.3,
+       88.6,
+       89.5
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 73.8,
+      "sd": 6.7,
+      "seeds": [
+       71.1,
+       81.4,
+       68.9
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 57.8,
+      "sd": 14.8,
+      "seeds": [
+       50.4,
+       74.9,
+       48.2
+      ]
+     },
+     "both_ways": {
+      "mean": 35.7,
+      "sd": 6.4,
+      "seeds": [
+       32.9,
+       43.1,
+       31.2
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 45.4,
+      "sd": 11.4,
+      "seeds": [
+       48.2,
+       55.1,
+       32.8
+      ]
+     }
+    }
+   }
+  },
+  "skills_first_minus": {
+   "50": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 8.0,
+      "sd": 3.8,
+      "seeds": [
+       11.5,
+       8.7,
+       3.9
+      ]
+     },
+     "both_ways": {
+      "mean": 7.7,
+      "sd": 1.7,
+      "seeds": [
+       9.7,
+       6.4,
+       7.1
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": -3.8,
+      "sd": 1.7,
+      "seeds": [
+       -4.9,
+       -1.9,
+       -4.8
+      ]
+     },
+     "both_ways": {
+      "mean": -5.2,
+      "sd": 2.3,
+      "seeds": [
+       -7.2,
+       -5.5,
+       -2.8
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 13.6,
+      "sd": 4.9,
+      "seeds": [
+       8.1,
+       17.7,
+       15.0
+      ]
+     },
+     "both_ways": {
+      "mean": 21.2,
+      "sd": 9.6,
+      "seeds": [
+       10.7,
+       29.5,
+       23.4
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": -5.7,
+      "sd": 1.1,
+      "seeds": [
+       -4.8,
+       -6.9,
+       -5.4
+      ]
+     },
+     "both_ways": {
+      "mean": -16.6,
+      "sd": 0.6,
+      "seeds": [
+       -16.4,
+       -17.2,
+       -16.0
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 32.7,
+      "sd": 6.8,
+      "seeds": [
+       25.1,
+       34.9,
+       38.1
+      ]
+     },
+     "both_ways": {
+      "mean": 39.8,
+      "sd": 2.0,
+      "seeds": [
+       41.9,
+       39.5,
+       37.9
+      ]
+     }
+    }
+   },
+   "250": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 2.5,
+      "sd": 2.5,
+      "seeds": [
+       -0.3,
+       4.5,
+       3.3
+      ]
+     },
+     "both_ways": {
+      "mean": 1.9,
+      "sd": 1.0,
+      "seeds": [
+       0.9,
+       2.1,
+       2.8
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 0.2,
+      "sd": 2.2,
+      "seeds": [
+       -1.6,
+       2.6,
+       -0.3
+      ]
+     },
+     "both_ways": {
+      "mean": 0.1,
+      "sd": 2.3,
+      "seeds": [
+       -1.0,
+       2.8,
+       -1.4
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 3.7,
+      "sd": 2.5,
+      "seeds": [
+       1.0,
+       4.2,
+       5.9
+      ]
+     },
+     "both_ways": {
+      "mean": 7.4,
+      "sd": 3.7,
+      "seeds": [
+       5.7,
+       4.8,
+       11.6
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": -2.1,
+      "sd": 1.0,
+      "seeds": [
+       -2.3,
+       -1.0,
+       -3.0
+      ]
+     },
+     "both_ways": {
+      "mean": -6.2,
+      "sd": 0.7,
+      "seeds": [
+       -6.2,
+       -5.5,
+       -6.9
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 30.1,
+      "sd": 13.8,
+      "seeds": [
+       36.9,
+       14.3,
+       39.2
+      ]
+     },
+     "both_ways": {
+      "mean": 46.8,
+      "sd": 6.0,
+      "seeds": [
+       49.1,
+       40.0,
+       51.4
+      ]
+     }
+    }
+   }
+  },
+  "skills": {
+   "skills_first": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 89.8,
+     "end_of_first_stage": 54.6,
+     "after_250_labels": 61.1
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 100.0,
+     "end_of_first_stage": 96.0,
+     "after_250_labels": 97.9
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 92.6,
+     "end_of_first_stage": 79.8,
+     "after_250_labels": 92.8
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 90.8,
+     "end_of_first_stage": 89.2,
+     "after_250_labels": 91.3
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 89.0,
+     "end_of_first_stage": 89.0,
+     "after_250_labels": 82.1
+    }
+   },
+   "skills_no_find": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 90.5,
+     "end_of_first_stage": 91.5,
+     "after_250_labels": 91.4
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 100.0,
+     "end_of_first_stage": 99.6,
+     "after_250_labels": 99.0
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 92.3,
+     "end_of_first_stage": 85.9,
+     "after_250_labels": 93.5
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 91.4,
+     "end_of_first_stage": 91.0,
+     "after_250_labels": 88.5
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 35.0,
+     "end_of_first_stage": 35.0,
+     "after_250_labels": 47.2
+    }
+   },
+   "same_text": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 35.0,
+     "end_of_first_stage": 35.8,
+     "after_250_labels": 37.5
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 49.7,
+     "end_of_first_stage": 48.3,
+     "after_250_labels": 82.7
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 58.1,
+     "end_of_first_stage": 58.4,
+     "after_250_labels": 89.1
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 57.1,
+     "end_of_first_stage": 56.9,
+     "after_250_labels": 75.6
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 20.1,
+     "end_of_first_stage": 20.1,
+     "after_250_labels": 38.2
+    }
+   },
+   "job_first": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 41.0,
+     "end_of_first_stage": 46.8,
+     "after_250_labels": 45.1
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 84.3,
+     "end_of_first_stage": 86.5,
+     "after_250_labels": 86.0
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 92.1,
+     "end_of_first_stage": 93.0,
+     "after_250_labels": 92.9
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 76.8,
+     "end_of_first_stage": 78.7,
+     "after_250_labels": 76.3
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 53.3,
+     "end_of_first_stage": 53.3,
+     "after_250_labels": 51.6
+    }
+   },
+   "fake_skills": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 31.3,
+     "end_of_first_stage": 32.0,
+     "after_250_labels": 35.0
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 43.2,
+     "end_of_first_stage": 41.0,
+     "after_250_labels": 64.9
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 54.8,
+     "end_of_first_stage": 47.8,
+     "after_250_labels": 68.2
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 50.2,
+     "end_of_first_stage": 46.4,
+     "after_250_labels": 55.8
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 36.2,
+     "end_of_first_stage": 36.2,
+     "after_250_labels": 31.3
+    }
+   }
+  },
+  "minutes": {
+   "job_only": {
+    "first_stage": 0.0,
+    "labels_50": 1.0,
+    "labels_250": 2.4
+   },
+   "skills_first": {
+    "first_stage": 5.4,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "skills_no_find": {
+    "first_stage": 4.7,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "same_text": {
+    "first_stage": 4.6,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "job_first": {
+    "first_stage": 4.7,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "fake_skills": {
+    "first_stage": 4.9,
+    "labels_50": 0.7,
+    "labels_250": 1.0
+   }
+  }
+ },
+ "30000_findings": {
+  "scores": {
+   "50": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 74.2,
+      "sd": 3.8,
+      "seeds": [
+       70.6,
+       73.9,
+       78.2
+      ]
+     },
+     "both_ways": {
+      "mean": 61.8,
+      "sd": 2.7,
+      "seeds": [
+       58.6,
+       63.3,
+       63.4
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 60.1,
+      "sd": 12.0,
+      "seeds": [
+       62.5,
+       47.1,
+       70.8
+      ]
+     }
+    },
+    "skills_first": {
+     "macro_f1": {
+      "mean": 90.0,
+      "sd": 1.3,
+      "seeds": [
+       88.9,
+       89.8,
+       91.5
+      ]
+     },
+     "both_ways": {
+      "mean": 79.1,
+      "sd": 2.8,
+      "seeds": [
+       80.5,
+       75.9,
+       81.0
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 91.5,
+      "sd": 1.1,
+      "seeds": [
+       90.5,
+       92.6,
+       91.4
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 90.2,
+      "sd": 1.1,
+      "seeds": [
+       90.2,
+       91.4,
+       89.1
+      ]
+     },
+     "both_ways": {
+      "mean": 81.8,
+      "sd": 3.2,
+      "seeds": [
+       83.8,
+       83.4,
+       78.1
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 92.1,
+      "sd": 1.1,
+      "seeds": [
+       92.4,
+       90.9,
+       93.1
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 71.7,
+      "sd": 5.0,
+      "seeds": [
+       76.8,
+       66.9,
+       71.3
+      ]
+     },
+     "both_ways": {
+      "mean": 51.0,
+      "sd": 8.8,
+      "seeds": [
+       59.7,
+       42.1,
+       51.2
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 55.3,
+      "sd": 6.1,
+      "seeds": [
+       61.7,
+       49.7,
+       54.6
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": 91.4,
+      "sd": 1.2,
+      "seeds": [
+       92.7,
+       91.1,
+       90.3
+      ]
+     },
+     "both_ways": {
+      "mean": 91.1,
+      "sd": 1.3,
+      "seeds": [
+       92.4,
+       91.2,
+       89.8
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 81.8,
+      "sd": 3.9,
+      "seeds": [
+       77.4,
+       82.7,
+       85.1
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 44.8,
+      "sd": 4.5,
+      "seeds": [
+       47.9,
+       39.6,
+       46.7
+      ]
+     },
+     "both_ways": {
+      "mean": 30.0,
+      "sd": 4.6,
+      "seeds": [
+       25.7,
+       29.5,
+       34.8
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 39.3,
+      "sd": 1.1,
+      "seeds": [
+       38.3,
+       40.4,
+       39.3
+      ]
+     }
+    }
+   },
+   "250": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 85.4,
+      "sd": 1.8,
+      "seeds": [
+       87.5,
+       84.7,
+       84.1
+      ]
+     },
+     "both_ways": {
+      "mean": 80.7,
+      "sd": 0.8,
+      "seeds": [
+       81.2,
+       81.0,
+       79.8
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 75.8,
+      "sd": 2.5,
+      "seeds": [
+       78.7,
+       74.6,
+       74.0
+      ]
+     }
+    },
+    "skills_first": {
+     "macro_f1": {
+      "mean": 91.5,
+      "sd": 1.7,
+      "seeds": [
+       90.1,
+       91.1,
+       93.4
+      ]
+     },
+     "both_ways": {
+      "mean": 86.6,
+      "sd": 1.1,
+      "seeds": [
+       85.5,
+       87.8,
+       86.6
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 92.4,
+      "sd": 1.3,
+      "seeds": [
+       91.0,
+       92.8,
+       93.5
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 90.4,
+      "sd": 1.4,
+      "seeds": [
+       89.0,
+       90.8,
+       91.6
+      ]
+     },
+     "both_ways": {
+      "mean": 87.4,
+      "sd": 1.1,
+      "seeds": [
+       86.6,
+       86.9,
+       88.6
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 92.5,
+      "sd": 1.1,
+      "seeds": [
+       91.6,
+       92.2,
+       93.7
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 84.4,
+      "sd": 2.4,
+      "seeds": [
+       81.7,
+       86.3,
+       85.1
+      ]
+     },
+     "both_ways": {
+      "mean": 76.0,
+      "sd": 1.9,
+      "seeds": [
+       74.0,
+       76.2,
+       77.8
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 69.4,
+      "sd": 5.2,
+      "seeds": [
+       69.2,
+       64.2,
+       74.7
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": 93.0,
+      "sd": 0.5,
+      "seeds": [
+       93.5,
+       92.9,
+       92.5
+      ]
+     },
+     "both_ways": {
+      "mean": 92.7,
+      "sd": 0.8,
+      "seeds": [
+       93.6,
+       92.2,
+       92.2
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 81.3,
+      "sd": 8.5,
+      "seeds": [
+       71.5,
+       87.3,
+       84.9
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 48.5,
+      "sd": 0.8,
+      "seeds": [
+       48.7,
+       47.5,
+       49.1
+      ]
+     },
+     "both_ways": {
+      "mean": 30.9,
+      "sd": 2.6,
+      "seeds": [
+       31.7,
+       32.9,
+       27.9
+      ]
+     },
+     "built_macro_f1": {
+      "mean": 38.5,
+      "sd": 4.5,
+      "seeds": [
+       33.5,
+       39.7,
+       42.3
+      ]
+     }
+    }
+   }
+  },
+  "skills_first_minus": {
+   "50": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 15.8,
+      "sd": 2.5,
+      "seeds": [
+       18.2,
+       15.9,
+       13.3
+      ]
+     },
+     "both_ways": {
+      "mean": 17.4,
+      "sd": 4.7,
+      "seeds": [
+       21.9,
+       12.6,
+       17.6
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": -0.2,
+      "sd": 2.2,
+      "seeds": [
+       -1.3,
+       -1.6,
+       2.3
+      ]
+     },
+     "both_ways": {
+      "mean": -2.6,
+      "sd": 5.3,
+      "seeds": [
+       -3.3,
+       -7.6,
+       2.9
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 18.4,
+      "sd": 5.6,
+      "seeds": [
+       12.1,
+       22.9,
+       20.1
+      ]
+     },
+     "both_ways": {
+      "mean": 28.2,
+      "sd": 6.6,
+      "seeds": [
+       20.9,
+       33.8,
+       29.8
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": -1.3,
+      "sd": 2.5,
+      "seeds": [
+       -3.8,
+       -1.4,
+       1.2
+      ]
+     },
+     "both_ways": {
+      "mean": -12.0,
+      "sd": 3.3,
+      "seeds": [
+       -11.9,
+       -15.3,
+       -8.8
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 45.3,
+      "sd": 4.6,
+      "seeds": [
+       41.0,
+       50.2,
+       44.7
+      ]
+     },
+     "both_ways": {
+      "mean": 49.1,
+      "sd": 4.9,
+      "seeds": [
+       54.8,
+       46.4,
+       46.2
+      ]
+     }
+    }
+   },
+   "250": {
+    "job_only": {
+     "macro_f1": {
+      "mean": 6.1,
+      "sd": 3.4,
+      "seeds": [
+       2.6,
+       6.5,
+       9.3
+      ]
+     },
+     "both_ways": {
+      "mean": 5.9,
+      "sd": 1.4,
+      "seeds": [
+       4.3,
+       6.7,
+       6.7
+      ]
+     }
+    },
+    "skills_no_find": {
+     "macro_f1": {
+      "mean": 1.1,
+      "sd": 0.7,
+      "seeds": [
+       1.2,
+       0.4,
+       1.8
+      ]
+     },
+     "both_ways": {
+      "mean": -0.7,
+      "sd": 1.5,
+      "seeds": [
+       -1.0,
+       0.9,
+       -2.1
+      ]
+     }
+    },
+    "same_text": {
+     "macro_f1": {
+      "mean": 7.2,
+      "sd": 2.1,
+      "seeds": [
+       8.4,
+       4.8,
+       8.3
+      ]
+     },
+     "both_ways": {
+      "mean": 10.6,
+      "sd": 1.6,
+      "seeds": [
+       11.6,
+       11.6,
+       8.8
+      ]
+     }
+    },
+    "job_first": {
+     "macro_f1": {
+      "mean": -1.4,
+      "sd": 2.1,
+      "seeds": [
+       -3.4,
+       -1.8,
+       0.9
+      ]
+     },
+     "both_ways": {
+      "mean": -6.1,
+      "sd": 1.8,
+      "seeds": [
+       -8.1,
+       -4.5,
+       -5.7
+      ]
+     }
+    },
+    "fake_skills": {
+     "macro_f1": {
+      "mean": 43.1,
+      "sd": 1.5,
+      "seeds": [
+       41.4,
+       43.6,
+       44.3
+      ]
+     },
+     "both_ways": {
+      "mean": 55.7,
+      "sd": 2.5,
+      "seeds": [
+       53.8,
+       54.8,
+       58.6
+      ]
+     }
+    }
+   }
+  },
+  "skills": {
+   "skills_first": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 90.6,
+     "end_of_first_stage": 56.7,
+     "after_250_labels": 62.4
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 100.0,
+     "end_of_first_stage": 95.0,
+     "after_250_labels": 93.6
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 93.7,
+     "end_of_first_stage": 88.8,
+     "after_250_labels": 94.5
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 95.1,
+     "end_of_first_stage": 93.5,
+     "after_250_labels": 94.3
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 97.5,
+     "end_of_first_stage": 97.5,
+     "after_250_labels": 96.6
+    }
+   },
+   "skills_no_find": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 92.0,
+     "end_of_first_stage": 92.0,
+     "after_250_labels": 92.4
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 100.0,
+     "end_of_first_stage": 99.9,
+     "after_250_labels": 96.7
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 94.0,
+     "end_of_first_stage": 86.2,
+     "after_250_labels": 95.9
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 95.1,
+     "end_of_first_stage": 94.3,
+     "after_250_labels": 94.5
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 37.7,
+     "end_of_first_stage": 37.7,
+     "after_250_labels": 54.8
+    }
+   },
+   "same_text": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 36.4,
+     "end_of_first_stage": 36.5,
+     "after_250_labels": 36.8
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 48.9,
+     "end_of_first_stage": 48.0,
+     "after_250_labels": 78.6
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 57.9,
+     "end_of_first_stage": 57.1,
+     "after_250_labels": 88.4
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 54.9,
+     "end_of_first_stage": 55.1,
+     "after_250_labels": 75.1
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 20.8,
+     "end_of_first_stage": 20.8,
+     "after_250_labels": 38.1
+    }
+   },
+   "job_first": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 48.5,
+     "end_of_first_stage": 43.4,
+     "after_250_labels": 42.6
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 88.7,
+     "end_of_first_stage": 82.8,
+     "after_250_labels": 78.9
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 93.7,
+     "end_of_first_stage": 94.1,
+     "after_250_labels": 92.9
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 81.4,
+     "end_of_first_stage": 82.9,
+     "after_250_labels": 80.9
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 53.3,
+     "end_of_first_stage": 53.3,
+     "after_250_labels": 50.0
+    }
+   },
+   "fake_skills": {
+    "parts": {
+     "untrained": 35.3,
+     "after_its_block": 33.3,
+     "end_of_first_stage": 33.2,
+     "after_250_labels": 33.8
+    },
+    "statistics": {
+     "untrained": 49.6,
+     "after_its_block": 46.2,
+     "end_of_first_stage": 43.2,
+     "after_250_labels": 64.9
+    },
+    "difference": {
+     "untrained": 59.7,
+     "after_its_block": 53.4,
+     "end_of_first_stage": 49.6,
+     "after_250_labels": 62.0
+    },
+    "direction": {
+     "untrained": 56.3,
+     "after_its_block": 52.5,
+     "end_of_first_stage": 45.8,
+     "after_250_labels": 56.0
+    },
+    "find": {
+     "untrained": 18.9,
+     "after_its_block": 38.3,
+     "end_of_first_stage": 38.3,
+     "after_250_labels": 38.7
+    }
+   }
+  },
+  "minutes": {
+   "job_only": {
+    "first_stage": 0.0,
+    "labels_50": 1.0,
+    "labels_250": 2.4
+   },
+   "skills_first": {
+    "first_stage": 31.2,
+    "labels_50": 0.7,
+    "labels_250": 1.0
+   },
+   "skills_no_find": {
+    "first_stage": 26.7,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "same_text": {
+    "first_stage": 25.5,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "job_first": {
+    "first_stage": 27.0,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   },
+   "fake_skills": {
+    "first_stage": 28.9,
+    "labels_50": 0.7,
+    "labels_250": 1.1
+   }
+  }
+ }
+}

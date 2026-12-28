@@ -5,7 +5,8 @@
 # data that must never be published from here
 data/raw/
 data/private/
-runs/
+/runs/
+results/runs/rehearse_*
 *.safetensors
 *.pt
 *.bin
