@@ -14,7 +14,7 @@ import os
 import re
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -168,11 +168,66 @@ def client():
         for line in (ROOT / ".env").read_text().splitlines():
             if line.startswith("OPENAI_API_KEY="):
                 os.environ["OPENAI_API_KEY"] = line.split("=", 1)[1].strip()
-    return OpenAI(max_retries=5, timeout=120)
+    return OpenAI(max_retries=10, timeout=120)
 
 
 def run_live(kind: str, rows: list[dict], effort: str, budget: Budget, note: str) -> list[dict]:
     """Label rows now, 24 at a time. Returns raw outputs in the order of rows."""
+    one = caller(kind, effort, budget, note)
+    with ThreadPoolExecutor(24) as ex:
+        return list(ex.map(one, rows))
+
+
+def run_saved(kind: str, rows: list[dict], effort: str, budget: Budget, note: str, path: Path,
+              threads: int = 48) -> dict[str, dict | None]:
+    """Label rows now, writing each answer to path as it lands. Run again to fill in what is missing.
+
+    Answers made with another prompt or setting are refused rather than mixed in.
+    """
+    made_by = recipe(kind, effort)["prompt_sha256"]
+    done = {}
+    if path.exists():
+        for x in path.read_text().splitlines():
+            try:
+                r = json.loads(x)
+            except json.JSONDecodeError:  # a line cut short by a crash
+                continue
+            if r["prompt_sha256"] != made_by:
+                raise ValueError(f"{path} holds answers from another prompt")
+            done[r["pmid"]] = r["out"]
+    left = [r for r in rows if r["pmid"] not in done]
+    one, errors, start = caller(kind, effort, budget, note), 0, time.time()
+    with open(path, "a") as fh, ThreadPoolExecutor(threads) as ex:
+        fh.write("\n" if done else "")
+        jobs = {ex.submit(one, r): r["pmid"] for r in left}
+        for n, job in enumerate(as_completed(jobs), 1):
+            try:
+                got = job.result()
+                if got["ok"]:
+                    done[jobs[job]] = got["out"]
+                    fh.write(json.dumps({"pmid": jobs[job], "prompt_sha256": made_by,
+                                         "out": got["out"]}, ensure_ascii=False) + "\n")
+                else:
+                    errors += 1
+            except CapReached:
+                ex.shutdown(cancel_futures=True)
+                raise
+            except Exception as e:
+                errors += 1
+                print("lost one:", type(e).__name__, str(e)[:120], flush=True)
+                if errors > 200:
+                    ex.shutdown(cancel_futures=True)
+                    raise
+            if n % 500 == 0:
+                fh.flush()
+                print(time.strftime("%H:%M:%S"), n, "of", len(left), "errors", errors,
+                      f"spent ${budget.used:.2f}, about {(time.time() - start) / n * (len(left) - n) / 60:.0f} min left",
+                      flush=True)
+    return done
+
+
+def caller(kind: str, effort: str, budget: Budget, note: str):
+    """A function that labels one row and pays for it."""
     api = client()
 
     def one(row):
@@ -191,8 +246,7 @@ def run_live(kind: str, rows: list[dict], effort: str, budget: Budget, note: str
         finally:
             budget.settle(worst, usd, note)
 
-    with ThreadPoolExecutor(24) as ex:
-        return list(ex.map(one, rows))
+    return one
 
 
 def p_contradicts(sentence: str, answer: str) -> bool:

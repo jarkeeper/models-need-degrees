@@ -1,7 +1,8 @@
-"""Label every summary through the half-price batch service.
+"""Label every summary, now or through the half-price batch service.
 
-usage: label_full.py try | submit | collect
+usage: label_full.py try | live | submit | collect
   try      100 summaries that were not in the first 300, labelled now
+  live     all 25,000 now at full price, saved as they land; run again to fill gaps
   submit   all 25,000 in five parts
   collect  wait for the parts, relabel anything that failed, clean and save
 """
@@ -21,6 +22,7 @@ from degrees.label import (
     poll_batch,
     recipe,
     run_live,
+    run_saved,
     save_jsonl,
     spent,
     submit_batch,
@@ -54,6 +56,22 @@ def attempt():
     print(tidy(rows, [o["out"] for o in outs], "try"))
 
 
+def live():
+    rows, budget = summaries(), Budget()
+    for _ in range(3):
+        outs = run_saved("extract", rows, EFFORT, budget, "extract full", PRIVATE / "full_raw.jsonl")
+        if len(outs) == len(rows):
+            break
+    finish(rows, outs, recipe("extract", EFFORT))
+
+
+def finish(rows, outs, made_by):
+    res = {"recipe": made_by, **tidy(rows, [outs.get(r["pmid"]) for r in rows], "full"),
+           "spent_usd_total": round(spent(), 3)}
+    (ROOT / "results/luna_labels.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1))
+
+
 def submit():
     submit_batch("extract", summaries(), EFFORT, "batch_full", PER_ROW, Budget())
     (PRIVATE / "batch_full/recipe.json").write_text(json.dumps(recipe("extract", EFFORT)))
@@ -69,10 +87,7 @@ def collect():
         raise SystemExit("more than one in ten failed: look before spending again")
     for r, o in zip(left, run_live("extract", left, EFFORT, budget, "batch leftovers"), strict=True):
         outs[r["pmid"]] = o["out"]
-    res = {"recipe": json.loads((PRIVATE / "batch_full/recipe.json").read_text()),
-           **tidy(rows, [outs[r["pmid"]] for r in rows], "full"), "spent_usd_total": round(spent(), 3)}
-    (ROOT / "results/luna_labels.json").write_text(json.dumps(res, indent=1))
-    print(json.dumps(res, indent=1))
+    finish(rows, outs, json.loads((PRIVATE / "batch_full/recipe.json").read_text()))
 
 
-{"try": attempt, "submit": submit, "collect": collect}[sys.argv[1]]()
+{"try": attempt, "live": live, "submit": submit, "collect": collect}[sys.argv[1]]()

@@ -50,3 +50,27 @@ def test_clean_keeps_good_and_counts_bad():
 def test_request_has_no_label():
     row = {**ROW, "a": "drug X", "b": "placebo", "result": "pain", "label": "SECRET"}
     assert "SECRET" not in str(label.request("ask", row, "low"))
+
+
+def test_saved_run_resumes_and_survives_errors(tmp_path, monkeypatch):
+    calls = []
+
+    def fake(*_):
+        def one(row):
+            calls.append(row["pmid"])
+            if row["pmid"] == "3" and calls.count("3") == 1:
+                raise RuntimeError("lost")
+            return {"ok": True, "out": {"findings": [row["pmid"]]}}
+        return one
+
+    monkeypatch.setattr(label, "caller", fake)
+    rows, path = [{"pmid": str(i)} for i in range(6)], tmp_path / "raw.jsonl"
+    first = label.run_saved("extract", rows, "low", None, "t", path, threads=2)
+    assert set(first) == set("01245")
+    with open(path, "a") as fh:
+        fh.write('{"pmid": "9", "ou')  # cut short by a crash
+    again = label.run_saved("extract", rows, "low", None, "t", path, threads=2)
+    assert set(again) == set("012345") and calls.count("0") == 1
+    assert set(label.run_saved("extract", rows, "low", None, "t", path)) == set("012345")
+    with pytest.raises(ValueError):
+        label.run_saved("extract", rows, "high", None, "t", path)
