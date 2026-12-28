@@ -1,7 +1,7 @@
-# Registration: do models need degrees?
+# The plan for the final runs, fixed before they start
 
-Written to be pasted into the [OSF](https://osf.io) form "OSF Preregistration", one heading per box. It
-describes the final runs only. The pilot was done first and is disclosed below.
+This was not registered with an outside service such as OSF. The record is this repository's history and the
+file hashes at the end. It describes the final runs only. The pilot was done first and is disclosed below.
 
 ## Title
 
