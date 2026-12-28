@@ -1,6 +1,153 @@
 {
  "note": "validation only; settings were chosen on seeds 0 and 1 at 3,000 findings",
  "3000_findings": {
+  "before_human_labels": {
+   "skills_first": {
+    "macro_f1": {
+     "mean": 67.3,
+     "sd": 7.4,
+     "seeds": [
+      75.1,
+      66.2,
+      60.5
+     ]
+    },
+    "both_ways": {
+     "mean": 38.0,
+     "sd": 5.0,
+     "seeds": [
+      40.9,
+      40.9,
+      32.2
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 67.8,
+     "sd": 15.5,
+     "seeds": [
+      85.6,
+      57.8,
+      60.0
+     ]
+    }
+   },
+   "skills_no_find": {
+    "macro_f1": {
+     "mean": 64.9,
+     "sd": 3.1,
+     "seeds": [
+      63.7,
+      62.5,
+      68.4
+     ]
+    },
+    "both_ways": {
+     "mean": 25.4,
+     "sd": 1.0,
+     "seeds": [
+      26.4,
+      24.3,
+      25.5
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 77.9,
+     "sd": 7.0,
+     "seeds": [
+      72.6,
+      75.3,
+      85.9
+     ]
+    }
+   },
+   "same_text": {
+    "macro_f1": {
+     "mean": 39.5,
+     "sd": 0.4,
+     "seeds": [
+      39.6,
+      39.8,
+      39.1
+     ]
+    },
+    "both_ways": {
+     "mean": 15.7,
+     "sd": 0.2,
+     "seeds": [
+      15.5,
+      15.7,
+      15.9
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 39.9,
+     "sd": 1.3,
+     "seeds": [
+      38.5,
+      41.1,
+      40.2
+     ]
+    }
+   },
+   "job_first": {
+    "macro_f1": {
+     "mean": 88.6,
+     "sd": 0.3,
+     "seeds": [
+      88.4,
+      88.5,
+      88.9
+     ]
+    },
+    "both_ways": {
+     "mean": 87.4,
+     "sd": 0.8,
+     "seeds": [
+      86.9,
+      86.9,
+      88.3
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 78.2,
+     "sd": 6.9,
+     "seeds": [
+      73.4,
+      86.1,
+      75.0
+     ]
+    }
+   },
+   "fake_skills": {
+    "macro_f1": {
+     "mean": 27.7,
+     "sd": 4.2,
+     "seeds": [
+      29.0,
+      31.0,
+      23.0
+     ]
+    },
+    "both_ways": {
+     "mean": 13.6,
+     "sd": 3.7,
+     "seeds": [
+      17.8,
+      12.2,
+      10.7
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 30.3,
+     "sd": 3.2,
+     "seeds": [
+      32.0,
+      32.4,
+      26.7
+     ]
+    }
+   }
+  },
   "scores": {
    "50": {
     "job_only": {
@@ -621,7 +768,7 @@
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 35.0,
+     "after_its_block": null,
      "end_of_first_stage": 35.0,
      "after_250_labels": 47.2
     }
@@ -629,31 +776,31 @@
    "same_text": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 35.0,
+     "after_its_block": null,
      "end_of_first_stage": 35.8,
      "after_250_labels": 37.5
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 49.7,
+     "after_its_block": null,
      "end_of_first_stage": 48.3,
      "after_250_labels": 82.7
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 58.1,
+     "after_its_block": null,
      "end_of_first_stage": 58.4,
      "after_250_labels": 89.1
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 57.1,
+     "after_its_block": null,
      "end_of_first_stage": 56.9,
      "after_250_labels": 75.6
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 20.1,
+     "after_its_block": null,
      "end_of_first_stage": 20.1,
      "after_250_labels": 38.2
     }
@@ -661,31 +808,31 @@
    "job_first": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 41.0,
+     "after_its_block": null,
      "end_of_first_stage": 46.8,
      "after_250_labels": 45.1
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 84.3,
+     "after_its_block": null,
      "end_of_first_stage": 86.5,
      "after_250_labels": 86.0
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 92.1,
+     "after_its_block": null,
      "end_of_first_stage": 93.0,
      "after_250_labels": 92.9
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 76.8,
+     "after_its_block": null,
      "end_of_first_stage": 78.7,
      "after_250_labels": 76.3
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 53.3,
+     "after_its_block": null,
      "end_of_first_stage": 53.3,
      "after_250_labels": 51.6
     }
@@ -693,31 +840,31 @@
    "fake_skills": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 31.3,
+     "after_its_block": null,
      "end_of_first_stage": 32.0,
      "after_250_labels": 35.0
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 43.2,
+     "after_its_block": null,
      "end_of_first_stage": 41.0,
      "after_250_labels": 64.9
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 54.8,
+     "after_its_block": null,
      "end_of_first_stage": 47.8,
      "after_250_labels": 68.2
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 50.2,
+     "after_its_block": null,
      "end_of_first_stage": 46.4,
      "after_250_labels": 55.8
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 36.2,
+     "after_its_block": null,
      "end_of_first_stage": 36.2,
      "after_250_labels": 31.3
     }
@@ -757,6 +904,153 @@
   }
  },
  "30000_findings": {
+  "before_human_labels": {
+   "skills_first": {
+    "macro_f1": {
+     "mean": 82.1,
+     "sd": 5.4,
+     "seeds": [
+      77.0,
+      81.5,
+      87.8
+     ]
+    },
+    "both_ways": {
+     "mean": 46.8,
+     "sd": 2.9,
+     "seeds": [
+      45.7,
+      44.7,
+      50.2
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 83.7,
+     "sd": 7.7,
+     "seeds": [
+      85.9,
+      75.2,
+      90.1
+     ]
+    }
+   },
+   "skills_no_find": {
+    "macro_f1": {
+     "mean": 59.0,
+     "sd": 3.1,
+     "seeds": [
+      61.8,
+      55.7,
+      59.4
+     ]
+    },
+    "both_ways": {
+     "mean": 28.4,
+     "sd": 1.4,
+     "seeds": [
+      27.2,
+      30.0,
+      28.1
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 81.2,
+     "sd": 6.4,
+     "seeds": [
+      84.3,
+      73.9,
+      85.6
+     ]
+    }
+   },
+   "same_text": {
+    "macro_f1": {
+     "mean": 43.3,
+     "sd": 1.0,
+     "seeds": [
+      42.7,
+      44.5,
+      42.6
+     ]
+    },
+    "both_ways": {
+     "mean": 16.6,
+     "sd": 0.9,
+     "seeds": [
+      17.6,
+      16.6,
+      15.7
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 38.4,
+     "sd": 1.1,
+     "seeds": [
+      39.6,
+      37.6,
+      37.9
+     ]
+    }
+   },
+   "job_first": {
+    "macro_f1": {
+     "mean": 91.7,
+     "sd": 1.5,
+     "seeds": [
+      93.4,
+      91.1,
+      90.6
+     ]
+    },
+    "both_ways": {
+     "mean": 91.6,
+     "sd": 1.7,
+     "seeds": [
+      93.3,
+      91.6,
+      89.8
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 83.9,
+     "sd": 5.9,
+     "seeds": [
+      77.0,
+      87.2,
+      87.3
+     ]
+    }
+   },
+   "fake_skills": {
+    "macro_f1": {
+     "mean": 30.0,
+     "sd": 4.8,
+     "seeds": [
+      35.4,
+      28.9,
+      25.9
+     ]
+    },
+    "both_ways": {
+     "mean": 10.9,
+     "sd": 1.4,
+     "seeds": [
+      11.6,
+      11.9,
+      9.3
+     ]
+    },
+    "built_macro_f1": {
+     "mean": 32.7,
+     "sd": 3.5,
+     "seeds": [
+      32.0,
+      36.5,
+      29.6
+     ]
+    }
+   }
+  },
   "scores": {
    "50": {
     "job_only": {
@@ -1377,7 +1671,7 @@
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 37.7,
+     "after_its_block": null,
      "end_of_first_stage": 37.7,
      "after_250_labels": 54.8
     }
@@ -1385,31 +1679,31 @@
    "same_text": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 36.4,
+     "after_its_block": null,
      "end_of_first_stage": 36.5,
      "after_250_labels": 36.8
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 48.9,
+     "after_its_block": null,
      "end_of_first_stage": 48.0,
      "after_250_labels": 78.6
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 57.9,
+     "after_its_block": null,
      "end_of_first_stage": 57.1,
      "after_250_labels": 88.4
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 54.9,
+     "after_its_block": null,
      "end_of_first_stage": 55.1,
      "after_250_labels": 75.1
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 20.8,
+     "after_its_block": null,
      "end_of_first_stage": 20.8,
      "after_250_labels": 38.1
     }
@@ -1417,31 +1711,31 @@
    "job_first": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 48.5,
+     "after_its_block": null,
      "end_of_first_stage": 43.4,
      "after_250_labels": 42.6
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 88.7,
+     "after_its_block": null,
      "end_of_first_stage": 82.8,
      "after_250_labels": 78.9
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 93.7,
+     "after_its_block": null,
      "end_of_first_stage": 94.1,
      "after_250_labels": 92.9
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 81.4,
+     "after_its_block": null,
      "end_of_first_stage": 82.9,
      "after_250_labels": 80.9
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 53.3,
+     "after_its_block": null,
      "end_of_first_stage": 53.3,
      "after_250_labels": 50.0
     }
@@ -1449,31 +1743,31 @@
    "fake_skills": {
     "parts": {
      "untrained": 35.3,
-     "after_its_block": 33.3,
+     "after_its_block": null,
      "end_of_first_stage": 33.2,
      "after_250_labels": 33.8
     },
     "statistics": {
      "untrained": 49.6,
-     "after_its_block": 46.2,
+     "after_its_block": null,
      "end_of_first_stage": 43.2,
      "after_250_labels": 64.9
     },
     "difference": {
      "untrained": 59.7,
-     "after_its_block": 53.4,
+     "after_its_block": null,
      "end_of_first_stage": 49.6,
      "after_250_labels": 62.0
     },
     "direction": {
      "untrained": 56.3,
-     "after_its_block": 52.5,
+     "after_its_block": null,
      "end_of_first_stage": 45.8,
      "after_250_labels": 56.0
     },
     "find": {
      "untrained": 18.9,
-     "after_its_block": 38.3,
+     "after_its_block": null,
      "end_of_first_stage": 38.3,
      "after_250_labels": 38.7
     }

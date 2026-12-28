@@ -117,8 +117,12 @@ are for decisions, not claims. Everything is in [results/pilot.json](results/pil
 
 - All five skills passed the bar for learned. Name the parts then faded, from 91% after its own block to
   57% at the end of the first stage.
-- "Find the sentence" is not what makes the skills work: leaving it out changed little.
-- Fake skills did far worse than no first stage at all, so beating them is a weak test.
+- "Find the sentence" is not what makes the skills work: replacing it with more "name the parts" changed
+  little.
+- Before any human label, job first already scores 91.7, close to the 93.7 of the model that labelled its
+  examples. Human labels add little to it. Skills first scores 82.1 at that point.
+- The fake questions were learned, with loss near zero, yet that version did far worse than no first stage
+  at all. Beating it is a weak test.
 
 ## Limits
 

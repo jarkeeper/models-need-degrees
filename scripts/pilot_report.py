@@ -8,10 +8,15 @@ import statistics as st
 import tomllib
 
 from degrees.data import ROOT
+from degrees.evaluate import job_scores
+from degrees.label import PRIVATE, load_jsonl
 
 RUNS = ROOT / "results/runs"
 SKILLS = ["parts", "statistics", "difference", "direction", "find"]
 SCORES = ["macro_f1", "both_ways", "built_macro_f1"]
+
+
+taught = {("skills_first", k) for k in SKILLS} | {("skills_no_find", k) for k in SKILLS[:4]}
 
 
 def load(size: str) -> dict:
@@ -44,7 +49,8 @@ def points(values) -> dict:
 def report(size: str) -> dict:
     runs = load(size)
     names = list(dict.fromkeys(k[0] for k in runs))
-    out = {"scores": {}, "skills_first_minus": {}, "skills": {}, "minutes": {}}
+    rows = [x for x in load_jsonl(PRIVATE / "human.jsonl") if x["pool"] == "validation"]
+    out = {"before_human_labels": {}, "scores": {}, "skills_first_minus": {}, "skills": {}, "minutes": {}}
     for n in (50, 250):
         get = lambda name, m, s, n=n: runs[name, n, s]["scores"][m]
         out["scores"][n] = {v: {m: points(get(v, m, s) for s in range(3)) for m in SCORES} for v in names}
@@ -58,8 +64,10 @@ def report(size: str) -> dict:
                              "labels_250": round(st.mean(r["seconds"] for r in rs) / 60, 1)}
         curves = [r["first_stage"].get("skills_after_each_block") for r in rs]
         if all(curves):
+            early = [job_scores(rows, r["first_stage"]["job_before_labels"]) for r in rs]
+            out["before_human_labels"][v] = {m: points(e[m] for e in early) for m in SCORES}
             at = lambda i, k, curves=curves: round(100 * st.mean(c[i][k] for c in curves), 1)
-            out["skills"][v] = {k: {"untrained": at(0, k), "after_its_block": at(i + 1, k),
+            out["skills"][v] = {k: {"untrained": at(0, k), "after_its_block": at(i + 1, k) if (v, k) in taught else None,
                                     "end_of_first_stage": at(-1, k),
                                     "after_250_labels": round(100 * st.mean(r["skills"][k] for r in rs), 1)}
                                 for i, k in enumerate(SKILLS)}
