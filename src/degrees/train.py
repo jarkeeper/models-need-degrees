@@ -86,15 +86,18 @@ def human_blocks(rows: list[dict], epochs: int, seed: int) -> list[list[skills.Q
 
 @torch.inference_mode()
 def answer(model, enc: Encoder, questions: list[skills.Question], device, batch: int = 32) -> list[int]:
-    """The option picked for each question, in the order given."""
+    """The option picked for each question, in the order given.
+
+    Always in full precision. In half precision, rounding alone changed about 1% of answers between a
+    trained model and an exact copy of it.
+    """
     model.eval()
     rows = [enc.question(q) for q in questions]
     order = sorted(range(len(rows)), key=lambda i: len(rows[i]))
     out = [0] * len(rows)
     for i in range(0, len(order), batch):
         part = order[i : i + batch]
-        with precision(device):
-            got = option_scores(model, enc, [rows[k] for k in part], device)
+        got = option_scores(model, enc, [rows[k] for k in part], device)
         for k, s in zip(part, got, strict=True):
             out[k] = int(s.argmax())
     return out
