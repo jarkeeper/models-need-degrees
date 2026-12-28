@@ -12,8 +12,10 @@ Each version has a first stage, then trains on the same 50 or 250 doctors' label
 | Same text | Ordinary fill-in-the-blank on the same summaries |
 | **Basics only** | Three of the five skills: name the parts, read the statistics, find the sentence |
 
-Every version with a first stage uses equal findings, examples and steps. Basics only fills the two empty
-places with more "name the parts". It is in the final runs and was not in the pilot. The pilot had two
+Every version with a first stage uses equal findings, examples and steps. Basics only has the same three
+lessons as skills first, word for word. In place of "difference or not" and "direction" it gets two more
+"name the parts" questions, with two options each. Skills first gets one of those too when a finding has no
+clear difference, because there is no direction to ask about. Basics only is in the final runs and was not in the pilot. The pilot had two
 others: skills with "find the sentence" replaced by more "name the parts", and **fake skills**, five
 useless questions of the same shape.
 
@@ -126,8 +128,8 @@ its own. The repeats use random seeds 3 to 12. Seeds 0 to 2 helped choose the se
 Job only gets more passes over the doctors' labels because that worked best for it in tuning.
 
 **Questions.** The 2,088 locked questions, from 842 articles. No model here has answered them. Their
-labels and articles were used once, in the simulations below, to estimate what the test can catch. The
-code saves only the answers. Scores are worked out once, after every run is done.
+labels and articles were used before the runs, in simulations of what the test can catch, and those informed
+the number of repeats. The code saves only the answers. Scores are worked out once, after every run is done.
 
 **Main result:** macro F1 at 250 labels, in six comparisons corrected together (Holm). A version **beats**
 another when the corrected p-value is below 0.05 and the gap is at least 3 points.
@@ -136,7 +138,8 @@ another when the corrected p-value is below 0.05 and the gap is at least 3 point
 |---|---|
 | Basics help | Basics only beats job only and same text |
 | All five skills help | Skills first beats job only and same text |
-| The two halves of the job add to basics | All five skills help, and skills first beats basics only |
+| The two job lessons beat more practice at naming the parts | All five skills help, and skills first beats basics only |
+| Basics alone beat all five | Basics only beats skills first |
 | Skills beat labelling the job | All five skills help, and skills first beats job first |
 | Labelling the job beats skills | Job first beats skills first |
 | No useful gain, for basics or for all five | The top of the 95% interval over job only is below 3 points |
@@ -150,7 +153,8 @@ from one article are treated as linked, with a t distribution because there are 
 ([src/degrees/stats.py](src/degrees/stats.py)). The analysis is [scripts/analyse.py](scripts/analyse.py),
 tested on made-up answers with known gains.
 
-**What 10 repeats can catch**, in simulations ([results/power.json](results/power.json)):
+**What 10 repeats can catch**, in simulations of one comparison at the strictest corrected threshold
+([results/power.json](results/power.json)). A claim that needs two wins is harder to reach.
 
 | True gain in macro F1 | Counted as a win |
 |---|---:|
@@ -163,13 +167,14 @@ In the pilot, skills first was about 6 points above job only. Job first was only
 that pair will probably end as "we cannot tell".
 
 **Shared trials.** No lesson summary is an article behind a doctors' question. Two papers can still report
-one trial, so 85 lesson summaries that share a trial number with any doctors' article were removed
-([data/linked_trials.json](data/linked_trials.json)). The full papers were searched, but only 330 of the
+one trial, so 87 lesson summaries that share a trial number with any doctors' article were removed
+([data/linked_trials.json](data/linked_trials.json)). The full papers were searched, but only 341 of the
 842 locked articles give a number, so some links may remain. They would favour every version with a first
 stage over job only.
 
 **If something goes wrong**
-- A failed run is tried once more with the same settings and code.
+- A failed run is tried once more with the same settings and code. A run that kills the process counts as
+  failed.
 - If any run of a repeat is still missing, that repeat is left out for every version, and we say so.
 - With fewer than five whole repeats, nothing is claimed.
 - No repeats are added after the scores are seen.
@@ -185,7 +190,7 @@ the label maker's own score on the locked questions.
 - One main score instead of two, and a smallest gap that counts.
 - 10 repeats, not 20. The gaps were larger than assumed, and 20 would have cost about $68.
 - "Labelling the job beats skills" was added as a claim, because the pilot pointed that way.
-- The 85 linked summaries were removed. The pilot was run with them.
+- The 87 linked summaries were removed. The pilot was run with them.
 
 ## Limits
 

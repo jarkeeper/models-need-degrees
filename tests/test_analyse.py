@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import analyse
 
-from degrees import skills
+from degrees import lock, skills
 
 FINAL = Path(__file__).parents[1] / "configs/final.toml"
 NAMES = ["job_only", "skills_first", "job_first", "same_text", "basics"]
@@ -28,10 +28,11 @@ def made_up(tmp_path, monkeypatch):
         folder.mkdir(parents=True)
         (tmp_path / "configs").mkdir()
         (tmp_path / "configs/final.toml").write_text(FINAL.read_text())
-        (tmp_path / "results/lock.json").write_text(json.dumps({"code_and_data": "x", "settings": "y"}))
+        now = {"code_and_data": "x", "settings": "y"}
+        (tmp_path / "results/lock.json").write_text(json.dumps(now))
         monkeypatch.setattr(analyse, "ROOT", tmp_path)
-        monkeypatch.setattr(analyse, "FILES", {"settings": tmp_path / "configs/final.toml"})
-        monkeypatch.setattr(analyse, "sha", lambda f: "y")
+        monkeypatch.setattr(lock, "ROOT", tmp_path)
+        monkeypatch.setattr(lock, "current", lambda: now)
         monkeypatch.setattr(analyse, "load", lambda pool: ROWS)
 
         def answers(p):
@@ -41,23 +42,20 @@ def made_up(tmp_path, monkeypatch):
                 out.append({"id": r["id"], "direct": d, "swapped": skills.FLIP[d], "built": d})
             return out
 
-        done = []
         for v in cfg["versions"]:
-            made_by = {"code_and_data": "x", "revision": analyse.REVISION, "test_pool": "locked", "batch": 32,
-                       "label_batch": 16, "version": v}
+            made_by = lock.made_by(cfg, v, "x")
             for n in cfg["labels"]:
                 for s in cfg["seeds"]:
                     run = f"{v['name']}-{n}-{s}"
                     if run in failed:
+                        (folder / f"{run}.failed").write_text(json.dumps(
+                            {"made_by": made_by, "labels": n, "seed": s, "tries": 2}))
                         continue
-                    done.append(run)
                     (folder / f"{run}.json").write_text(json.dumps({
                         "made_by": made_by, "pool": "locked", "version": v, "labels": n, "seed": s,
                         "answers": answers(right[v["name"]]), "skills": {"parts": 0.5},
                         "first_stage": {"job_before_labels": answers(0.3),
                                         "skills_after_each_block": [{"parts": 0.4}, {"parts": 0.9}]}}))
-        (tmp_path / "results/final_complete.json").write_text(
-            json.dumps({"done": done, "failed": list(failed)}))
         return tmp_path / "results"
     return make
 
@@ -71,12 +69,17 @@ def test_basics_that_help_and_a_job_that_wins(made_up):
     out = analyse.main()
     assert [len(t) for g in ("main", "secondary") for t in out[g].values()] == [6] * 4
     assert true_claims(out) == {"basics_help", "all_five_skills_help", "labelling_the_job_beats_skills",
-                                "the_two_halves_of_the_job_add_to_basics"}
+                                "the_job_lessons_beat_more_basics"}
+
+
+def test_basics_alone_can_beat_all_five(made_up):
+    made_up({"job_only": 0.6, "same_text": 0.6, "basics": 0.9, "skills_first": 0.75, "job_first": 0.75})
+    assert true_claims(analyse.main()) == {"basics_help", "all_five_skills_help", "basics_alone_beat_all_five"}
 
 
 def test_skills_that_only_work_because_of_the_job_do_not_count_as_basics(made_up):
     made_up({"job_only": 0.6, "same_text": 0.6, "basics": 0.6, "skills_first": 0.8, "job_first": 0.8})
-    assert true_claims(analyse.main()) == {"all_five_skills_help", "the_two_halves_of_the_job_add_to_basics",
+    assert true_claims(analyse.main()) == {"all_five_skills_help", "the_job_lessons_beat_more_basics",
                                            "basics_have_no_useful_gain"}
 
 
@@ -100,29 +103,25 @@ def test_too_few_whole_repeats_report_nothing(made_up):
 
 def test_nothing_is_read_before_the_runs_are_complete(made_up):
     results = made_up(dict.fromkeys(NAMES, 0.6))
-    listed = json.loads((results / "final_complete.json").read_text())
-    (results / "final_complete.json").write_text(json.dumps({"done": listed["done"][:60], "failed": []}))
-    with pytest.raises(SystemExit, match="cover the plan"):
-        analyse.main()
-    (results / "final_complete.json").unlink()
-    with pytest.raises(SystemExit, match="not complete"):
+    (results / "runs/final/basics-250-3.json").unlink()
+    with pytest.raises(SystemExit, match="1 still to do"):
         analyse.main()
 
 
 @pytest.mark.parametrize("change", [{"evidence_only": True}, {"code_and_data": "other"}, {"batch": 64}])
-def test_a_run_made_another_way_is_refused(made_up, change):
-    results = made_up(dict.fromkeys(NAMES, 0.6))
-    f = results / "runs/final/basics-250-3.json"
+@pytest.mark.parametrize("run", ["basics-250-3.json", "basics-250-4.failed"])
+def test_a_run_or_a_failure_from_another_setup_is_refused(made_up, change, run):
+    f = made_up(dict.fromkeys(NAMES, 0.6), failed=["basics-250-4"]) / "runs/final" / run
     r = json.loads(f.read_text())
     f.write_text(json.dumps({**r, "made_by": {**r["made_by"], **change}}))
     with pytest.raises(SystemExit, match="not the planned run"):
         analyse.main()
 
 
-def test_changed_data_or_rules_are_refused(made_up, monkeypatch):
+def test_changed_code_data_settings_or_rules_are_refused(made_up, monkeypatch):
     made_up(dict.fromkeys(NAMES, 0.6))
-    monkeypatch.setattr(analyse, "sha", lambda f: "changed")
-    with pytest.raises(SystemExit, match="changed after"):
+    monkeypatch.setattr(lock, "current", lambda: {"code_and_data": "x", "settings": "changed"})
+    with pytest.raises(SystemExit, match="not what was locked: settings"):
         analyse.main()
 
 

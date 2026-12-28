@@ -6,7 +6,6 @@ One JSON file per run goes to results/runs/<config name>/. Weights stay in runs/
 import copy
 import functools
 import gc
-import hashlib
 import json
 import random
 import sys
@@ -17,7 +16,7 @@ from pathlib import Path
 
 import torch
 
-from degrees import skills
+from degrees import lock, skills
 from degrees.data import ROOT, load
 from degrees.evaluate import job_scores, predict_job, skill_scores
 from degrees.label import PRIVATE, load_jsonl
@@ -25,8 +24,7 @@ from degrees.linked import FILE as LINKED
 from degrees.model import MODEL, REVISION, Encoder, pretrained, tokenizer
 from degrees.train import fit, human_blocks, pick_labels
 
-FIRST = {"skills", "skills_no_find", "basics", "job", "fake", "blanks"}
-TRIES = 2  # a failed run gets one more try
+FIRST = {*skills.ALL, "blanks"}
 
 
 @functools.cache  # slow to build, and the same for every version and seed
@@ -48,22 +46,12 @@ def pick_findings(n: int, seed: int) -> tuple[list[dict], dict[str, str]]:
 
 
 @functools.lru_cache(maxsize=1)  # the same for every version with this size and seed
-def questions(n: int, seed: int) -> tuple[list[dict], dict[str, list]]:
+def questions(n: int, seed: int, only: tuple[str, ...] = skills.ALL) -> tuple[list[dict], dict[str, list]]:
     found, texts = pick_findings(n, seed)
-    made = skills.versions(found, texts, seed)
+    made = skills.versions(found, texts, seed, only)
     if any(len(b) != n for blocks in made.values() for b in blocks):
         raise ValueError(f"a lesson does not have exactly {n} questions")
     return found, made
-
-
-def fingerprint() -> str:
-    """Changes whenever the code that makes a result, or its data, changes."""
-    h = hashlib.sha256()
-    for f in [*sorted((ROOT / "src/degrees").glob("*.py")), Path(__file__),
-              *(PRIVATE / f"{x}.jsonl" for x in ("human", "full_summaries", "full_findings"))]:
-        h.update(f.name.encode() + (f.read_bytes() if f.exists() else b"missing"))
-    h.update(LINKED.read_bytes())
-    return h.hexdigest()
 
 
 def same_or_stop(old: dict, new: dict, where: Path) -> None:
@@ -84,8 +72,7 @@ def main(path: str) -> None:
     cfg, name = tomllib.loads(Path(path).read_text()), Path(path).stem
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if cfg["test_pool"] == "locked":
-        if fingerprint() != json.loads((ROOT / "results/lock.json").read_text())["code_and_data"]:
-            raise SystemExit("the code or data is not what was locked")
+        lock.check()
         if device != "cuda":
             raise SystemExit("the final runs need the GPU")
     out, keep = ROOT / "results/runs" / name, ROOT / "runs" / name
@@ -98,45 +85,64 @@ def main(path: str) -> None:
     if few := cfg.get("rehearsal_tests"):  # only to rehearse the whole chain quickly
         test, tests = test[:few], {k: v[:few] for k, v in tests.items()}
 
-    base = {"code_and_data": fingerprint(), "revision": REVISION,
-            **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}}
+    code = lock.fingerprint()
+    kinds = {"job" if v["first"] == "blanks" else v["first"] for v in cfg["versions"]} - {"none"}
+    lessons = tuple(k for k in skills.ALL if k in kinds)
+    active = out / "active.json"
+    if active.exists():  # the process died in the middle of these, which counts as a try
+        for x in json.loads(active.read_text()):
+            if not (out / f"{x['version']['name']}-{x['labels']}-{x['seed']}.json").exists():
+                note_failure(out, x["made_by"], x["labels"], x["seed"], RuntimeError("the process died"))
+        active.unlink()
     failed = 0
     for seed in cfg["seeds"]:  # seeds outside, so a run cut short still has whole seeds
         for version in cfg["versions"]:
-            made_by, todo = {**base, "version": version}, []
+            made_by, todo = lock.made_by(cfg, version, code), []
             for n in cfg["labels"]:
                 done = out / f"{version['name']}-{n}-{seed}.json"
                 if done.exists():
                     same_or_stop(json.loads(done.read_text())["made_by"], made_by, done)
-                elif tries(out, version, n, seed) < TRIES:
+                elif tries(out, made_by, n, seed) < lock.TRIES:
                     todo.append(n)
             try:
                 if todo:
+                    trying(out, made_by, todo, seed)
                     failed += one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests,
-                                  device, todo)
+                                  device, todo, lessons)
             except Exception as e:  # noqa: BLE001 - one bad version must not end a night of runs
                 for n in todo:  # the first stage failed, so none of its runs could start
-                    failed += note_failure(out, version, n, seed, e)
+                    failed += note_failure(out, made_by, n, seed, e)
+            active.unlink(missing_ok=True)
             gc.collect()
             torch.cuda.empty_cache()
     say(f"finished with {failed} failures")
 
 
-def tries(out: Path, version: dict, n: int, seed: int) -> int:
-    f = out / f"{version['name']}-{n}-{seed}.failed"
-    return json.loads(f.read_text())["tries"] if f.exists() else 0
+def trying(out: Path, made_by: dict, labels: list[int], seed: int) -> None:
+    (out / "active.json").write_text(json.dumps(
+        [{"made_by": made_by, "version": made_by["version"], "labels": n, "seed": seed} for n in labels]))
 
 
-def note_failure(out: Path, version: dict, n: int, seed: int, e: Exception) -> int:
-    note = {"version": version, "labels": n, "seed": seed, "tries": tries(out, version, n, seed) + 1,
+def tries(out: Path, made_by: dict, n: int, seed: int) -> int:
+    f = out / f"{made_by['version']['name']}-{n}-{seed}.failed"
+    if not f.exists():
+        return 0
+    note = json.loads(f.read_text())
+    same_or_stop(note["made_by"], made_by, f)
+    return note["tries"]
+
+
+def note_failure(out: Path, made_by: dict, n: int, seed: int, e: Exception) -> int:
+    note = {"made_by": made_by, "labels": n, "seed": seed, "tries": tries(out, made_by, n, seed) + 1,
             "error": f"{type(e).__name__}: {e}"[:500]}
-    (out / f"{version['name']}-{n}-{seed}.failed").write_text(json.dumps(note))
-    say(f"FAILED {note}")
+    (out / f"{made_by['version']['name']}-{n}-{seed}.failed").write_text(json.dumps(note))
+    say(f"FAILED {made_by['version']['name']} labels {n} seed {seed} try {note['tries']}: {note['error']}")
     traceback.print_exception(e)
     return 1
 
 
-def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, device, todo) -> int:
+def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, device, todo,
+        lessons) -> int:
     """The first stage of one version and seed, then one run per number of human labels still to do.
 
     Returns how many of those runs failed. A failure in one does not stop the next.
@@ -154,7 +160,7 @@ def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, d
             model.load_state_dict(state["model"])
             first = json.loads(state["first"])
         else:
-            found, made = questions(size, seed)
+            found, made = questions(size, seed, lessons)
             blocks, raw = made["job" if kind == "blanks" else kind], []
             check = lambda *_: skill_scores(model, enc, tests, device, raw)
             curve = [check()]
@@ -172,10 +178,11 @@ def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, d
     failed = 0
     for n in todo:
         try:
+            trying(out, made_by, [n], seed)
             label_run(cfg, name, version, seed, made_by, out, enc, train, test, tests, device, model, begin,
                       first, n)
         except Exception as e:  # noqa: BLE001
-            failed += note_failure(out, version, n, seed, e)
+            failed += note_failure(out, made_by, n, seed, e)
     return failed
 
 

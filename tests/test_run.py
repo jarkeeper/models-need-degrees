@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import finish
 import run
 
+from degrees import lock
+
 CONFIG = """test_pool = "{pool}"
 seeds = [3]
 labels = [50, 250]
@@ -36,8 +38,10 @@ def toy(tmp_path, monkeypatch):
     (tmp_path / "configs").mkdir()
     (tmp_path / "results").mkdir()
     monkeypatch.setattr(run, "ROOT", tmp_path)
-    monkeypatch.setattr(finish, "ROOT", tmp_path)
-    for name, fake in {"fingerprint": lambda: "x", "tokenizer": lambda: None, "Encoder": lambda _: None,
+    monkeypatch.setattr(lock, "ROOT", tmp_path)
+    monkeypatch.setattr(lock, "fingerprint", lambda: "x")
+    monkeypatch.setattr(lock, "current", lambda: {"code_and_data": "x", "settings": "y"})
+    for name, fake in {"tokenizer": lambda: None, "Encoder": lambda _: None,
                        "load": lambda pool: [{"id": "1"}], "untrained": Model, "fit": lambda *a, **k: 1,
                        "pick_labels": lambda rows, n, seed: [n], "human_blocks": lambda rows, *_: rows,
                        "predict_job": lambda *_: [], "job_scores": lambda *_: {"macro_f1": 1.0},
@@ -56,13 +60,13 @@ def toy(tmp_path, monkeypatch):
 
 
 def test_locked_runs_save_answers_but_no_scores(toy, tmp_path):
-    (tmp_path / "results/lock.json").write_text(json.dumps({"code_and_data": "x"}))
+    (tmp_path / "results/lock.json").write_text(json.dumps(lock.current()))
     saved = json.loads((toy("locked") / "job_only-250-3.json").read_text())
     assert "answers" in saved and "scores" not in saved
 
 
-def test_locked_questions_stay_shut_if_the_code_changed(toy, tmp_path):
-    (tmp_path / "results/lock.json").write_text(json.dumps({"code_and_data": "older"}))
+def test_locked_questions_stay_shut_if_the_settings_changed(toy, tmp_path):
+    (tmp_path / "results/lock.json").write_text(json.dumps({"code_and_data": "x", "settings": "older"}))
     with pytest.raises(SystemExit, match="not what was locked"):
         toy("locked")
 
@@ -86,4 +90,18 @@ def test_each_run_gets_its_own_two_tries(toy, tmp_path, monkeypatch):
     assert (out / "job_only-50-3.json").exists() and not (out / "job_only-50-3.failed").exists()
     finish.main("toy")
     listed = json.loads((tmp_path / "results/toy_complete.json").read_text())
-    assert listed == {"done": ["job_only-50-3"], "failed": ["job_only-250-3"]}
+    assert listed == {"code_and_data": "x", "done": ["job_only-50-3"], "failed": ["job_only-250-3"]}
+
+
+def test_a_run_that_kills_the_process_uses_up_its_tries(toy, monkeypatch):
+    def killed(*_, **__):
+        raise KeyboardInterrupt  # not an Exception, so nothing in the runner gets to record it
+
+    monkeypatch.setattr(run, "fit", killed)
+    for _ in range(2):  # 50 dies twice
+        with pytest.raises(KeyboardInterrupt):
+            toy()
+    monkeypatch.setattr(run, "fit", lambda *a, **k: 1)
+    out = toy()
+    assert json.loads((out / "job_only-50-3.failed").read_text())["tries"] == 2
+    assert (out / "job_only-250-3.json").exists()

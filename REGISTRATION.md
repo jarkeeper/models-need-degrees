@@ -50,15 +50,16 @@ examples (150,000) and steps (4,690). Basics only takes the settings of skills f
 | Skills first | Name the parts, read the statistics, difference or not, direction, find the sentence |
 | Job first | The job question, five times per finding with different wording |
 | Same text | Fill-in-the-blank on the same summaries |
-| Basics only | Name the parts (three times), read the statistics, find the sentence |
+| Basics only | The same first, second and fifth lessons as skills first, and two more "name the parts" |
 
 Model: BioClinical ModernBERT-base. First-stage labels were made by gpt-6-luna from 25,000 open access
-trial summaries, none of them an article in the doctors' dataset. 85 that share a trial number with one
+trial summaries, none of them an article in the doctors' dataset. 87 that share a trial number with one
 were removed. A check of 600 labels by a second AI model found 94% clean.
 
 ## Sample size
 
-2,088 locked questions from 842 articles, and 10 repeats. In simulations, a true gain of about 4 points in
+2,088 locked questions from 842 articles, and 10 repeats. In simulations of one
+comparison at the strictest corrected threshold, a true gain of about 4 points in
 macro F1 counts as a win 90% of the time, and one of about 3 points 46%.
 
 ## Outcomes
@@ -80,7 +81,8 @@ answers.
 |---|---|
 | Basics help | Basics only beats job only and same text |
 | All five skills help | Skills first beats job only and same text |
-| The two halves of the job add to basics | The claim above, and skills first beats basics only |
+| The two job lessons beat more practice at naming the parts | The claim above, and skills first beats basics only |
+| Basics alone beat all five | Basics only beats skills first |
 | Skills beat labelling the job | All five skills help, and skills first beats job first |
 | Labelling the job beats skills | Job first beats skills first |
 | No useful gain, for basics or for all five | The top of the 95% interval over job only is below 3 points |

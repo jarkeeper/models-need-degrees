@@ -79,7 +79,10 @@ def test_versions_are_matched(pilot):
         assert [q.text for q in v["job"][block]] == [q.text for q in v["skills"][block]]
     assert not any(q.kind == "find" for b in v["skills_no_find"] for q in b)
     assert [[q.source for q in b] for b in v["basics"]] == [[q.source for q in b] for b in v["skills"]]
-    assert {q.kind for b in v["basics"] for q in b} == {"parts", "statistics", "find"}
+    for k in (0, 1, 4):  # the shared lessons are word for word the same
+        assert v["basics"][k] == v["skills"][k]
+    assert {q.kind for k in (2, 3) for q in v["basics"][k]} == {"parts"}
+    assert v["basics"][4] and not {"difference", "direction"} & {q.kind for b in v["basics"] for q in b}
 
 
 def test_answers_are_balanced_over_positions_and_swaps(pilot):

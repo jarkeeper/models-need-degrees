@@ -24,6 +24,7 @@ def fit(model, enc: Encoder, blocks: list[list], lr: float, batch: int, seed: in
 
     Returns the number of steps. Only the order inside a block is random.
     """
+    model.zero_grad(set_to_none=True)  # a run that failed half way may have left some behind
     seed_all(seed)
     rng = random.Random(seed)
     decay = [p for p in model.parameters() if p.requires_grad and p.ndim > 1]

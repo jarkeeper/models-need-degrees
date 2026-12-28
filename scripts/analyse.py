@@ -11,12 +11,9 @@ import json
 import statistics as st
 import tomllib
 
-from lock import FILES, sha
-
-from degrees import stats
+from degrees import lock, stats
 from degrees.data import ROOT, load
 from degrees.evaluate import job_scores
-from degrees.model import REVISION
 
 PAIRS = [("basics", "job_only"), ("basics", "same_text"), ("skills_first", "job_only"),
          ("skills_first", "same_text"), ("skills_first", "basics"), ("skills_first", "job_first")]
@@ -37,7 +34,8 @@ def claims(tests: dict[str, dict]) -> dict[str, bool]:
     five = beats("skills_first", "job_only") and beats("skills_first", "same_text")
     return {"basics_help": beats("basics", "job_only") and beats("basics", "same_text"),
             "all_five_skills_help": five,
-            "the_two_halves_of_the_job_add_to_basics": five and beats("skills_first", "basics"),
+            "the_job_lessons_beat_more_basics": five and beats("skills_first", "basics"),
+            "basics_alone_beat_all_five": beats("skills_first", "basics", -1),
             "skills_beat_labelling_the_job": five and beats("skills_first", "job_first"),
             "labelling_the_job_beats_skills": beats("skills_first", "job_first", -1),
             "basics_have_no_useful_gain": tests["basics - job_only"]["high"] < USEFUL,
@@ -45,37 +43,17 @@ def claims(tests: dict[str, dict]) -> dict[str, bool]:
 
 
 def read(cfg: dict, name: str) -> tuple[dict, list[int]]:
-    """Every run of every whole repeat, after checking that each is the run that was planned."""
+    """Every run of every whole repeat, once lock.verify has found each to be the run that was planned."""
     if {v["name"] for v in cfg["versions"]} != VERSIONS:
         raise SystemExit("this config does not hold the five planned versions")
-    lock = json.loads((ROOT / "results/lock.json").read_text())
-    for k, f in FILES.items():
-        if sha(f) != lock[k]:
-            raise SystemExit(f"the {k} changed after they were locked")
-    complete = ROOT / f"results/{name}_complete.json"
-    if not complete.exists():
-        raise SystemExit("the final runs are not complete")
-    listed = json.loads(complete.read_text())
+    listed = lock.verify(name)
     key = lambda v, n, s: f"{v['name']}-{n}-{s}"
-    planned = {key(v, n, s) for v in cfg["versions"] for n in cfg["labels"] for s in cfg["seeds"]}
-    if set(listed["done"]) | set(listed["failed"]) != planned:
-        raise SystemExit("the list of finished runs does not cover the plan")
     whole = [s for s in cfg["seeds"]
              if all(key(v, n, s) in listed["done"] for v in cfg["versions"] for n in cfg["labels"])]
     if len(whole) < FEWEST:
         raise SystemExit(f"only {len(whole)} whole repeats: too few to report")
-    base = {"code_and_data": lock["code_and_data"], "revision": REVISION,
-            **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}}
-    runs = {}
-    for v in cfg["versions"]:
-        for n in cfg["labels"]:
-            for s in whole:
-                r = json.loads((ROOT / f"results/runs/{name}/{key(v, n, s)}.json").read_text())
-                want = ({**base, "version": v}, v, n, s, cfg["test_pool"])
-                if (r["made_by"], r["version"], r["labels"], r["seed"], r["pool"]) != want:
-                    raise SystemExit(f"{key(v, n, s)} is not the planned run")
-                runs[v["name"], n, s] = r
-    return runs, whole
+    return {(v["name"], n, s): json.loads((ROOT / f"results/runs/{name}/{key(v, n, s)}.json").read_text())
+            for v in cfg["versions"] for n in cfg["labels"] for s in whole}, whole
 
 
 def average(scores: list[dict]) -> dict:

@@ -10,6 +10,8 @@ import time
 
 import gpu
 
+from degrees import lock
+
 FOLDER = gpu.ROOT / "data/private/gpu_ssh"
 SSH = ["ssh", "-F", str(FOLDER / "config"), "gpu"]
 
@@ -30,25 +32,20 @@ def over(command: str) -> str:
 
 
 def sync() -> None:
-    for there, here in (("/root/mnd/results/", "results/"), ("/root/mnd/configs/", "configs/"),
-                        ("/root/logs/", "data/raw/gpu_logs/")):
+    """Results and logs only. The locked settings and the lock on this Mac are never overwritten."""
+    for there, here in (("/root/mnd/results/", "results/"), ("/root/logs/", "data/raw/gpu_logs/")):
         (gpu.ROOT / here).mkdir(parents=True, exist_ok=True)
-        subprocess.run(["rsync", "-a", "-e", f"ssh -F {FOLDER}/config", f"gpu:{there}",
-                        str(gpu.ROOT / here)], check=True, timeout=600)
+        subprocess.run(["rsync", "-a", "--exclude", "/lock.json", "-e", f"ssh -F {FOLDER}/config",
+                        f"gpu:{there}", str(gpu.ROOT / here)], check=True, timeout=600)
 
 
 def same() -> bool:
-    """Every file on the machine is here, unchanged, and the list of finished runs is among them."""
-    lines = over("cd /root/mnd && find results configs -type f | xargs sha256sum").splitlines()
+    """Every file on the machine is here, unchanged, and every planned run is accounted for."""
+    lines = over("cd /root/mnd && find results -type f | xargs sha256sum").splitlines()
     pairs = [x.split(maxsplit=1) for x in lines]
-    names = {name for _, name in pairs}
-    if "results/final_complete.json" not in names:
-        return False
+    copied = all(hashlib.sha256((gpu.ROOT / name).read_bytes()).hexdigest() == h for h, name in pairs)
     listed = json.loads((gpu.ROOT / "results/final_complete.json").read_text())
-    if not {f"results/runs/final/{x}.json" for x in listed["done"]} <= names:
-        return False
-    return all(
-        hashlib.sha256((gpu.ROOT / name).read_bytes()).hexdigest() == h for h, name in pairs)
+    return copied and listed == lock.verify("final")
 
 
 def main() -> None:

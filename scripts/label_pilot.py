@@ -11,6 +11,7 @@ from collections import Counter
 
 from sklearn.metrics import confusion_matrix, f1_score
 
+from degrees import lock
 from degrees.data import ROOT, load
 from degrees.label import (
     PRIVATE,
@@ -20,6 +21,7 @@ from degrees.label import (
     numbered,
     recipe,
     run_live,
+    run_saved,
     save_jsonl,
     spent,
 )
@@ -29,18 +31,10 @@ EFFORT = "low"
 CLASSES = ["up", "down", "none"]
 
 
-def locked():
-    if not (ROOT / "results/final_complete.json").exists():
-        raise SystemExit("the final runs are not complete")
-    validation("locked")
-
-
-def validation(pool="validation"):
-    rows = load(pool)
-    out = run_live("ask", rows, EFFORT, Budget(), pool)
+def score(rows: list[dict], outs: list[dict | None], pool: str) -> None:
     saved, hit = [], 0
-    for r, o in zip(rows, out, strict=True):
-        s, a = numbered(r["text"])[1], o["out"] or {"answer": "fail", "evidence": 0}
+    for r, out in zip(rows, outs, strict=True):
+        s, a = numbered(r["text"])[1], out or {"answer": "fail", "evidence": 0}
         q = s[a["evidence"] - 1] if 0 < a["evidence"] <= len(s) else ""
         good = bool(q) and any(contains(e, q) or contains(q, e) for e in r["evidence"])
         hit += good
@@ -54,6 +48,25 @@ def validation(pool="validation"):
            "confusion_rows_doctor_cols_luna": confusion_matrix(y, p, labels=CLASSES).tolist()}
     (ROOT / f"results/luna_{pool}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
+
+
+def validation():
+    rows = load("validation")
+    score(rows, [o["out"] for o in run_live("ask", rows, EFFORT, Budget(), "validation")], "validation")
+
+
+def locked():
+    lock.verify("final")
+    if (ROOT / "results/luna_locked.json").exists():
+        raise SystemExit("luna has already answered the locked questions, and does so once")
+    before = json.loads((ROOT / "results/luna_validation.json").read_text())["recipe"]["prompt_sha256"]
+    if recipe("ask", EFFORT)["prompt_sha256"] != before:
+        raise SystemExit("this is not the prompt that was scored on validation")
+    rows = [{**r, "pmid": r["id"]} for r in load("locked")]
+    path = PRIVATE / "luna_locked_raw.jsonl"
+    for _ in range(2):  # the second pass only asks what is missing
+        got = run_saved("ask", rows, EFFORT, Budget(), "locked", path)
+    score(rows, [got.get(r["pmid"]) for r in rows], "locked")
 
 
 def extract():

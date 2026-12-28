@@ -12,12 +12,22 @@ from degrees.label import PRIVATE, load_jsonl
 
 FILE = ROOT / "data/linked_trials.json"
 NUMBER = re.compile(
-    r"NCT\s?\d{8}|ISRCTN\s?\d{6,8}|ACTRN\s?\d{14}|CTRI/\d{4}/\d+/\d+|ChiCTR[-\w]*\d{6,}|UMIN\s?\d{9}"
-    r"|DRKS\s?\d{8}|IRCT\w*\d{8,}|(?:NTR|EudraCT)\W{0,3}\d{3,4}[-\d]*", re.IGNORECASE)
+    r"(NCT|ISRCTN|ISRTCN|ACTRN|CTRI|C[Hh][Ii]CTR|UMIN|DRKS|IRCT|\bNTR|E[Uu][Dd][Rr][Aa][- ]?CT)"  # the registry
+    r"[^\d\n]{0,30}?"  # how it is introduced, such as ") number: "
+    r"(\d[\d/-]{2,}\d)")
 
 
 def numbers(text: str) -> set[str]:
-    return {re.sub(r"[\s:]", "", x).upper() for x in NUMBER.findall(text)}
+    """Registry and digits only, however they are written. Matching too much only costs a lesson summary."""
+    out = set()
+    for registry, number in NUMBER.findall(text):
+        registry = re.sub(r"[- ]", "", registry).upper().replace("ISRTCN", "ISRCTN")
+        digits = re.sub(r"\D", "", number)
+        if registry == "EUDRACT":
+            digits = digits[:10]  # the country part is often left off
+        if len(digits) >= (4 if registry == "NTR" else 6):
+            out.add(registry + digits)
+    return out
 
 
 def main() -> None:

@@ -187,14 +187,15 @@ def skill_slots(f: dict, text: str, seed: int, use_find: bool = True,
             else parts(f, text, rng, rng.choice(role))]
 
 
-def basics_slots(f: dict, text: str, seed: int, unclear: frozenset = frozenset()) -> list[Question]:
-    """Only the three skills that do not add up to the job. More "name the parts" fills the other two slots."""
+def basics_slots(f: dict, text: str, seed: int, real: list[Question]) -> list[Question]:
+    """The same lessons as skills first, word for word, except the two that add up to the job's answer.
+
+    Those become two-option "name the parts" questions, one on a treatment and one on the result.
+    """
     rng = random.Random(f"basics-{seed}-{f['id']}")
-    role = [w for w in ("a", "b", "result") if norm(f[w]) not in unclear]
-    rng.shuffle(role)
-    ask = [parts(f, text, rng, role[k % len(role)]) for k in range(3)]
-    return [ask[0], statistics(f, text, rng) or kind(f, text, rng, "result"), ask[1], ask[2],
-            find(f, text, rng, rng.random() < 0.5)]
+    which = [rng.choice("ab"), "result"]
+    rng.shuffle(which)
+    return [real[0], real[1], kind(f, text, rng, which[0]), kind(f, text, rng, which[1]), real[4]]
 
 
 def job_slots(f: dict, text: str, seed: int) -> list[Question]:
@@ -264,23 +265,31 @@ def unclear_names(findings: list[dict]) -> dict[str, frozenset]:
     return {p: frozenset(k for k, v in d.items() if len(v) > 1) for p, d in seen.items()}
 
 
-def versions(findings: list[dict], texts: dict[str, str], seed: int) -> dict[str, list[list[Question]]]:
+ALL = ("skills", "skills_no_find", "basics", "job", "fake")
+
+
+def versions(findings: list[dict], texts: dict[str, str], seed: int,
+             only: tuple[str, ...] = ALL) -> dict[str, list[list[Question]]]:
     """First-stage questions as five blocks each. Block k holds slot k of every finding."""
-    out = {k: [[] for _ in range(5)] for k in ("skills", "skills_no_find", "basics", "job", "fake")}
+    out = {k: [[] for _ in range(5)] for k in only}
     unclear = unclear_names(findings)
     keep = [f for f in findings if usable(f, texts[f["pmid"]])
             and norm(f["result"]) not in unclear[f["pmid"]]]
     for n, f in enumerate(keep):
-        text = texts[f["pmid"]]
-        far = [keep[(n + len(keep) * k // 7) % len(keep)]["pmid"] for k in range(1, 7)]
-        other = " ".join(texts[p] for p in far if p != f["pmid"])
-        names = unclear[f["pmid"]]
+        text, names = texts[f["pmid"]], unclear[f["pmid"]]
         real = skill_slots(f, text, seed, unclear=names)
-        slots = {"skills": real, "skills_no_find": skill_slots(f, text, seed, False, names),
-                 "basics": basics_slots(f, text, seed, names), "job": job_slots(f, text, seed),
-                 "fake": fake_slots(f, text, seed, other, [len(q.options) for q in real])}
-        for name, qs in slots.items():
-            for k, q in enumerate(qs):
+
+        def fake(n=n, f=f, text=text, real=real):
+            far = [keep[(n + len(keep) * k // 7) % len(keep)]["pmid"] for k in range(1, 7)]
+            other = " ".join(texts[p] for p in far if p != f["pmid"])
+            return fake_slots(f, text, seed, other, [len(q.options) for q in real])
+
+        slots = {"skills": lambda real=real: real,
+                 "skills_no_find": lambda f=f, t=text, u=names: skill_slots(f, t, seed, False, u),
+                 "basics": lambda f=f, t=text, real=real: basics_slots(f, t, seed, real),
+                 "job": lambda f=f, t=text: job_slots(f, t, seed), "fake": fake}
+        for name in only:
+            for k, q in enumerate(slots[name]()):
                 out[name][k].append(q)
     return out
 
