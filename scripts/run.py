@@ -10,18 +10,18 @@ import json
 import random
 import sys
 import time
-import tomllib
 import traceback
 from pathlib import Path
 
 import torch
 
 from degrees import lock, skills
+from degrees.base import MODEL, REVISION
 from degrees.data import ROOT, load
 from degrees.evaluate import job_scores, predict_job, skill_scores
 from degrees.label import PRIVATE, load_jsonl
 from degrees.linked import FILE as LINKED
-from degrees.model import MODEL, REVISION, Encoder, pretrained, tokenizer
+from degrees.model import Encoder, pretrained, tokenizer
 from degrees.train import fit, human_blocks, pick_labels
 
 FIRST = {*skills.ALL, "blanks"}
@@ -69,12 +69,11 @@ def say(x) -> None:
 
 
 def main(path: str) -> None:
-    cfg, name = tomllib.loads(Path(path).read_text()), Path(path).stem
+    name = Path(path).stem
+    cfg = lock.settings(name)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    if cfg["test_pool"] == "locked":
-        lock.check()
-        if device != "cuda":
-            raise SystemExit("the final runs need the GPU")
+    if cfg["test_pool"] == "locked" and device != "cuda":
+        raise SystemExit("the final runs need the GPU")
     out, keep = ROOT / "results/runs" / name, ROOT / "runs" / name
     out.mkdir(parents=True, exist_ok=True)
     keep.mkdir(parents=True, exist_ok=True)
@@ -92,7 +91,7 @@ def main(path: str) -> None:
     if active.exists():  # the process died in the middle of these, which counts as a try
         for x in json.loads(active.read_text()):
             if not (out / f"{x['version']['name']}-{x['labels']}-{x['seed']}.json").exists():
-                note_failure(out, x["made_by"], x["labels"], x["seed"], RuntimeError("the process died"))
+                note_failure(out, x["made_by"], x["labels"], x["seed"], RuntimeError("the process died"), x["try"])
         active.unlink()
     failed = 0
     for seed in cfg["seeds"]:  # seeds outside, so a run cut short still has whole seeds
@@ -119,8 +118,8 @@ def main(path: str) -> None:
 
 
 def trying(out: Path, made_by: dict, labels: list[int], seed: int) -> None:
-    (out / "active.json").write_text(json.dumps(
-        [{"made_by": made_by, "version": made_by["version"], "labels": n, "seed": seed} for n in labels]))
+    lock.save(out / "active.json", [{"made_by": made_by, "version": made_by["version"], "labels": n,
+                                     "seed": seed, "try": tries(out, made_by, n, seed) + 1} for n in labels])
 
 
 def tries(out: Path, made_by: dict, n: int, seed: int) -> int:
@@ -128,14 +127,16 @@ def tries(out: Path, made_by: dict, n: int, seed: int) -> int:
     if not f.exists():
         return 0
     note = json.loads(f.read_text())
-    same_or_stop(note["made_by"], made_by, f)
+    same_or_stop([note["made_by"], note["labels"], note["seed"]], [made_by, n, seed], f)
     return note["tries"]
 
 
-def note_failure(out: Path, made_by: dict, n: int, seed: int, e: Exception) -> int:
-    note = {"made_by": made_by, "labels": n, "seed": seed, "tries": tries(out, made_by, n, seed) + 1,
+def note_failure(out: Path, made_by: dict, n: int, seed: int, e: Exception, which: int = 0) -> int:
+    """which is the number of the try that failed, if known, so that no try is counted twice."""
+    before = tries(out, made_by, n, seed)
+    note = {"made_by": made_by, "labels": n, "seed": seed, "tries": max(before, which) if which else before + 1,
             "error": f"{type(e).__name__}: {e}"[:500]}
-    (out / f"{made_by['version']['name']}-{n}-{seed}.failed").write_text(json.dumps(note))
+    lock.save(out / f"{made_by['version']['name']}-{n}-{seed}.failed", note)
     say(f"FAILED {made_by['version']['name']} labels {n} seed {seed} try {note['tries']}: {note['error']}")
     traceback.print_exception(e)
     return 1
@@ -200,9 +201,7 @@ def label_run(cfg, name, version, seed, made_by, out, enc, train, test, tests, d
            "seconds": time.time() - t}
     if cfg["test_pool"] != "locked":  # locked answers are scored once, by analyse.py, when all runs are done
         res["scores"] = job_scores(test, got)
-    part = out / f"{version['name']}-{n}-{seed}.part"
-    part.write_text(json.dumps(res))
-    part.rename(part.with_suffix(".json"))
+    lock.save(out / f"{version['name']}-{n}-{seed}.json", res)
     (out / f"{version['name']}-{n}-{seed}.failed").unlink(missing_ok=True)
     say(f"{version['name']} labels {n} seed {seed} {res.get('scores', 'saved, not scored')}")
 

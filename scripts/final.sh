@@ -7,6 +7,7 @@
 # look, with the rental timer still running.
 cd /root/mnd || exit 1
 py="$HOME/.local/bin/uv run --no-sync python"
+rm -f /root/logs/done /root/logs/held /root/logs/gate results/final_complete.json results/rehearse_final_complete.json
 held() { echo "$1" > /root/logs/held; exit 1; }
 $py -c "import sys, torch; sys.exit(not torch.cuda.is_available())" || held "no GPU"
 rm -rf results/runs/rehearse_final runs/rehearse_final

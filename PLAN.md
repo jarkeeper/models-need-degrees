@@ -15,7 +15,8 @@ Each version has a first stage, then trains on the same 50 or 250 doctors' label
 Every version with a first stage uses equal findings, examples and steps. Basics only has the same three
 lessons as skills first, word for word. In place of "difference or not" and "direction" it gets two more
 "name the parts" questions, with two options each. Skills first gets one of those too when a finding has no
-clear difference, because there is no direction to ask about. Basics only is in the final runs and was not in the pilot. The pilot had two
+clear difference, because there is no direction to ask about. In both, a finding whose summary has no usable
+p-value gets one in place of "read the statistics". Basics only is in the final runs and was not in the pilot. The pilot had two
 others: skills with "find the sentence" replaced by more "name the parts", and **fake skills**, five
 useless questions of the same shape.
 
@@ -145,6 +146,10 @@ another when the corrected p-value is below 0.05 and the gap is at least 3 point
 | No useful gain, for basics or for all five | The top of the 95% interval over job only is below 3 points |
 | Otherwise | We cannot tell |
 
+Each comparison is also reported on its own, whichever way it goes. The claims are stronger than single
+comparisons: skills first may beat basics only without earning a claim, if it does not also beat job only and
+same text.
+
 **Secondary, with no claims:** the same six comparisons for "right both ways round" at 250 labels, and for
 both scores at 50 labels. Each group is corrected on its own.
 
@@ -168,7 +173,7 @@ that pair will probably end as "we cannot tell".
 
 **Shared trials.** No lesson summary is an article behind a doctors' question. Two papers can still report
 one trial, so 87 lesson summaries that share a trial number with any doctors' article were removed
-([data/linked_trials.json](data/linked_trials.json)). The full papers were searched, but only 341 of the
+([data/linked_trials.json](data/linked_trials.json)). The full papers were searched, but only 356 of the
 842 locked articles give a number, so some links may remain. They would favour every version with a first
 stage over job only.
 
@@ -198,7 +203,7 @@ the label maker's own score on the locked questions.
 - No version shuffles the skills, so it says nothing about whether their order matters.
 - Skills first and basics only are told where the evidence is and job first is not. In the pilot, replacing
   that lesson changed little.
-- Both kinds of lesson swap the two treatments in half of the questions that name both. Job first has about
+- Both kinds of lesson swap the two treatments in about half of the questions that name both. Job first has about
   twice as many of those, and only it practises turning "up" into "down". That may help it on "right both
   ways round".
 - The label maker and one of its checkers are both OpenAI models and may share mistakes. Doctors'

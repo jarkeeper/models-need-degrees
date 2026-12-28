@@ -56,7 +56,7 @@ def validation():
 
 
 def locked():
-    lock.verify("final")
+    lock.complete("final")
     if (ROOT / "results/luna_locked.json").exists():
         raise SystemExit("luna has already answered the locked questions, and does so once")
     before = json.loads((ROOT / "results/luna_validation.json").read_text())["recipe"]["prompt_sha256"]
@@ -66,7 +66,9 @@ def locked():
     path = PRIVATE / "luna_locked_raw.jsonl"
     for _ in range(2):  # the second pass only asks what is missing
         got = run_saved("ask", rows, EFFORT, Budget(), "locked", path)
-    score(rows, [got.get(r["pmid"]) for r in rows], "locked")
+    if missing := [r["pmid"] for r in rows if not got.get(r["pmid"])]:
+        raise SystemExit(f"{len(missing)} answers are missing. Nothing is scored. Run this again.")
+    score(rows, [got[r["pmid"]] for r in rows], "locked")
 
 
 def extract():

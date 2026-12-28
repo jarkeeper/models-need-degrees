@@ -3,8 +3,6 @@
 usage: gpu_watch.py    Runs on this Mac beside the timer in gpu.py, which deletes the machine regardless.
 """
 
-import hashlib
-import json
 import subprocess
 import time
 
@@ -31,21 +29,28 @@ def over(command: str) -> str:
     return subprocess.run([*SSH, command], capture_output=True, text=True, check=True, timeout=120).stdout
 
 
-def sync() -> None:
-    """Results and logs only. The locked settings and the lock on this Mac are never overwritten."""
-    for there, here in (("/root/mnd/results/", "results/"), ("/root/logs/", "data/raw/gpu_logs/")):
-        (gpu.ROOT / here).mkdir(parents=True, exist_ok=True)
-        subprocess.run(["rsync", "-a", "--exclude", "/lock.json", "-e", f"ssh -F {FOLDER}/config",
-                        f"gpu:{there}", str(gpu.ROOT / here)], check=True, timeout=600)
+def sync(ended: bool) -> None:
+    """Final results and logs only, so nothing else on this Mac can be overwritten."""
+    over("mkdir -p /root/mnd/results/runs/final")
+    pairs = [("/root/logs/", "data/raw/gpu_logs/"), ("/root/mnd/results/runs/final/", "results/runs/final/")]
+    if ended:
+        pairs.append(("/root/mnd/results/final_complete.json", "results/final_complete.json"))
+    for there, here in pairs:
+        (gpu.ROOT / here).parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["rsync", "-a", "--exclude", "*.tmp", "-e", f"ssh -F {FOLDER}/config",
+                        f"gpu:{there}", str(gpu.ROOT / here) + ("/" if here.endswith("/") else "")],
+                       check=True, timeout=600)
 
 
 def same() -> bool:
-    """Every file on the machine is here, unchanged, and every planned run is accounted for."""
-    lines = over("cd /root/mnd && find results -type f | xargs sha256sum").splitlines()
-    pairs = [x.split(maxsplit=1) for x in lines]
-    copied = all(hashlib.sha256((gpu.ROOT / name).read_bytes()).hexdigest() == h for h, name in pairs)
-    listed = json.loads((gpu.ROOT / "results/final_complete.json").read_text())
-    return copied and listed == lock.verify("final")
+    """Every planned run is on the machine, and every file there is here, unchanged and whole."""
+    lines = over("cd /root/mnd && find results/runs/final results/final_complete.json -type f"
+                 " | xargs sha256sum").splitlines()
+    there = {name: h for h, name in (x.split(maxsplit=1) for x in lines)}
+    listed = lock.complete("final")
+    needed = {"results/final_complete.json", *(f"results/runs/final/{x}.json" for x in listed["done"]),
+              *(f"results/runs/final/{x}.failed" for x in listed["failed"])}
+    return needed <= set(there) and all(lock.sha(gpu.ROOT / name) == h for name, h in there.items())
 
 
 def main() -> None:
@@ -54,8 +59,8 @@ def main() -> None:
         try:
             configure()
             ended = "yes" in over("test -f /root/logs/done && echo yes || true")
-            sync()
-            print(time.ctime(), "copied", flush=True)
+            sync(ended)
+            print(time.ctime(), "copied", over("cat /root/logs/held 2>/dev/null || true"), flush=True)
             if ended and same():
                 print("work ended and every copy matches: deleting", over("cat /root/logs/done"), flush=True)
                 gpu.delete(machine)

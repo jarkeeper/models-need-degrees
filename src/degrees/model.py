@@ -8,8 +8,8 @@ import random
 import torch
 import torch.nn.functional as F
 
-MODEL = "thomas-sounack/BioClinical-ModernBERT-base"
-REVISION = "c3648aa87af95837c809e6f0c5f85d08160db437"
+from degrees.base import MODEL, REVISION
+
 MAX_TOKENS = 4096
 
 

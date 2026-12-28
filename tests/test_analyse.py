@@ -33,6 +33,8 @@ def made_up(tmp_path, monkeypatch):
         monkeypatch.setattr(analyse, "ROOT", tmp_path)
         monkeypatch.setattr(lock, "ROOT", tmp_path)
         monkeypatch.setattr(lock, "current", lambda: now)
+        monkeypatch.setattr(lock, "fingerprint", lambda: "x")
+        monkeypatch.setattr(lock, "load", lambda pool: ROWS)
         monkeypatch.setattr(analyse, "load", lambda pool: ROWS)
 
         def answers(p):
@@ -53,9 +55,12 @@ def made_up(tmp_path, monkeypatch):
                         continue
                     (folder / f"{run}.json").write_text(json.dumps({
                         "made_by": made_by, "pool": "locked", "version": v, "labels": n, "seed": s,
+                        "steps": v["epochs"] * -(-n // 16),
                         "answers": answers(right[v["name"]]), "skills": {"parts": 0.5},
-                        "first_stage": {"job_before_labels": answers(0.3),
-                                        "skills_after_each_block": [{"parts": 0.4}, {"parts": 0.9}]}}))
+                        "first_stage": {} if v["first"] == "none" else {
+                            "steps": 4690, "job_before_labels": answers(0.3),
+                            "skills_after_each_block": [{"parts": 0.4}, *[{"parts": 0.9}] * 5]}}))
+        (tmp_path / "results/final_complete.json").write_text(json.dumps(lock.verify("final")))
         return tmp_path / "results"
     return make
 
@@ -115,6 +120,35 @@ def test_a_run_or_a_failure_from_another_setup_is_refused(made_up, change, run):
     r = json.loads(f.read_text())
     f.write_text(json.dumps({**r, "made_by": {**r["made_by"], **change}}))
     with pytest.raises(SystemExit, match="not the planned run"):
+        analyse.main()
+
+
+@pytest.mark.parametrize("change", [{"answers": []}, {"steps": 1}, {"pool": "validation"},
+                                    {"first_stage": {}}])
+def test_a_damaged_run_is_refused(made_up, change):
+    f = made_up(dict.fromkeys(NAMES, 0.6)) / "runs/final/basics-250-3.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), **change}))
+    with pytest.raises((SystemExit, KeyError)):
+        analyse.main()
+
+
+def test_scoring_needs_the_list_of_finished_runs_and_happens_once(made_up):
+    results = made_up(dict.fromkeys(NAMES, 0.6))
+    listed = (results / "final_complete.json").read_text()
+    (results / "final_complete.json").unlink()
+    with pytest.raises(SystemExit, match="missing or does not match"):
+        analyse.main()
+    (results / "final_complete.json").write_text(listed)
+    analyse.main()
+    with pytest.raises(SystemExit, match="happens once"):
+        analyse.main()
+
+
+def test_the_final_config_cannot_be_pointed_at_other_questions(made_up):
+    made_up(dict.fromkeys(NAMES, 0.6))
+    f = lock.ROOT / "configs/final.toml"
+    f.write_text(f.read_text().replace('"locked"', '"validation"'))
+    with pytest.raises(SystemExit, match="nothing else"):
         analyse.main()
 
 

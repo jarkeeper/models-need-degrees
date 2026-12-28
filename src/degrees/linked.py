@@ -12,9 +12,9 @@ from degrees.label import PRIVATE, load_jsonl
 
 FILE = ROOT / "data/linked_trials.json"
 NUMBER = re.compile(
-    r"(NCT|ISRCTN|ISRTCN|ACTRN|CTRI|C[Hh][Ii]CTR|UMIN|DRKS|IRCT|\bNTR|E[Uu][Dd][Rr][Aa][- ]?CT)"  # the registry
-    r"[^\d\n]{0,30}?"  # how it is introduced, such as ") number: "
-    r"(\d[\d/-]{2,}\d)")
+    r"(NCT|ISRCTN|ISRTCN|ACTRN|CTRI|ChiCTR|UMIN|DRKS|IRCT|\bNTR|Eudra[- ]?CT)"  # the registry
+    r"\D{0,30}?"  # how it is introduced, such as ") number: "
+    r"(\d[\d/-]*\d(?:N\d+)?)", re.IGNORECASE)
 
 
 def numbers(text: str) -> set[str]:
@@ -22,10 +22,10 @@ def numbers(text: str) -> set[str]:
     out = set()
     for registry, number in NUMBER.findall(text):
         registry = re.sub(r"[- ]", "", registry).upper().replace("ISRTCN", "ISRCTN")
-        digits = re.sub(r"\D", "", number)
+        digits = re.sub(r"[/-]", "", number).upper()
         if registry == "EUDRACT":
             digits = digits[:10]  # the country part is often left off
-        if len(digits) >= (4 if registry == "NTR" else 6):
+        if len(digits) >= (3 if registry == "NTR" else 6):
             out.add(registry + digits)
     return out
 

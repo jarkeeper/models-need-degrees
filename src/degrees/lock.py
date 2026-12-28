@@ -8,9 +8,9 @@ import json
 import tomllib
 from pathlib import Path
 
-from degrees.data import ROOT
+from degrees.base import REVISION
+from degrees.data import CLASSES, ROOT, load
 from degrees.linked import FILE as LINKED
-from degrees.model import REVISION
 
 TRIES = 2  # a failed run gets one more try
 
@@ -30,7 +30,7 @@ def fingerprint() -> str:
 
 def current() -> dict[str, str]:
     files = {"questions": "data/private/human.jsonl", "settings": "configs/final.toml", "rules": "PLAN.md",
-             "analysis": "scripts/analyse.py"}
+             "analysis": "scripts/analyse.py", "label_maker": "results/luna_validation.json"}
     return {"code_and_data": fingerprint(), **{k: sha(ROOT / f) for k, f in files.items()}}
 
 
@@ -45,16 +45,49 @@ def check() -> dict[str, str]:
     return lock
 
 
+def settings(name: str) -> dict:
+    """A config. Only configs/final.toml, exactly as locked, may use the locked questions."""
+    cfg = tomllib.loads((ROOT / f"configs/{name}.toml").read_text())
+    if (name == "final") != (cfg["test_pool"] == "locked"):
+        raise SystemExit("the locked questions go with configs/final.toml and nothing else")
+    if name == "final":
+        check()
+    return cfg
+
+
+def save(path: Path, what) -> None:
+    """All or nothing, so a crash never leaves half a file."""
+    part = path.with_name(path.name + ".tmp")
+    part.write_text(json.dumps(what))
+    part.replace(path)
+
+
 def made_by(cfg: dict, version: dict, code: str) -> dict:
     """Saved with every result and every failure, so runs made another way are never mixed in."""
     return {"code_and_data": code, "revision": REVISION,
             **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}, "version": version}
 
 
+def whole(r: dict, cfg: dict, version: dict, n: int, ids: list[str]) -> bool:
+    """Did this run train for the planned steps and answer every question? Nothing is scored."""
+    def answered(rows):
+        return [x["id"] for x in rows] == ids and all(
+            x[k] in CLASSES for x in rows for k in ("direct", "swapped", "built"))
+
+    first = r["first_stage"]
+    if version["first"] == "none":
+        begun = first == {}
+    else:
+        begun = (first["steps"] == 5 * -(-version["findings"] // cfg["batch"])
+                 and len(first["skills_after_each_block"]) == 6 and answered(first["job_before_labels"]))
+    return (begun and r["pool"] == cfg["test_pool"] and answered(r["answers"])
+            and r["steps"] == version["epochs"] * -(-n // cfg["label_batch"]))
+
+
 def verify(name: str) -> dict:
     """The planned runs that finished and those that failed twice. Stops if any is still to do."""
-    cfg = tomllib.loads((ROOT / f"configs/{name}.toml").read_text())
-    code = check()["code_and_data"] if cfg["test_pool"] == "locked" else fingerprint()
+    cfg, code = settings(name), fingerprint()
+    ids = [r["id"] for r in load(cfg["test_pool"])][: cfg.get("rehearsal_tests")]
     done, failed, waiting = [], [], []
     for s in cfg["seeds"]:
         for v in cfg["versions"]:
@@ -68,10 +101,20 @@ def verify(name: str) -> dict:
                 r = json.loads(where.read_text())
                 if (r["made_by"], r["labels"], r["seed"]) != (made_by(cfg, v, code), n, s):
                     raise SystemExit(f"{where.name} is not the planned run")
+                if where is good and not whole(r, cfg, v, n, ids):
+                    raise SystemExit(f"{where.name} is damaged or incomplete")
                 (done if where is good else failed if r["tries"] >= TRIES else waiting).append(run)
     if waiting:
         raise SystemExit(f"{len(done)} done, {len(failed)} failed twice, {len(waiting)} still to do")
     return {"code_and_data": code, "done": done, "failed": failed}
+
+
+def complete(name: str) -> dict:
+    """verify, and the list written when the runs ended must say the same."""
+    out, file = verify(name), ROOT / f"results/{name}_complete.json"
+    if not file.exists() or json.loads(file.read_text()) != out:
+        raise SystemExit("the list of finished runs is missing or does not match the runs")
+    return out
 
 
 if __name__ == "__main__":

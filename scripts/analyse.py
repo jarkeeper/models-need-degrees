@@ -9,7 +9,6 @@ every version, and named.
 
 import json
 import statistics as st
-import tomllib
 
 from degrees import lock, stats
 from degrees.data import ROOT, load
@@ -46,7 +45,7 @@ def read(cfg: dict, name: str) -> tuple[dict, list[int]]:
     """Every run of every whole repeat, once lock.verify has found each to be the run that was planned."""
     if {v["name"] for v in cfg["versions"]} != VERSIONS:
         raise SystemExit("this config does not hold the five planned versions")
-    listed = lock.verify(name)
+    listed = lock.complete(name)
     key = lambda v, n, s: f"{v['name']}-{n}-{s}"
     whole = [s for s in cfg["seeds"]
              if all(key(v, n, s) in listed["done"] for v in cfg["versions"] for n in cfg["labels"])]
@@ -61,7 +60,9 @@ def average(scores: list[dict]) -> dict:
 
 
 def main(name: str = "final") -> dict:
-    cfg = tomllib.loads((ROOT / f"configs/{name}.toml").read_text())
+    if (ROOT / f"results/{name}_comparisons.json").exists():
+        raise SystemExit("the final runs have been scored, and that happens once")
+    cfg = lock.settings(name)
     runs, whole = read(cfg, name)
     rows, names = load(cfg["test_pool"]), [v["name"] for v in cfg["versions"]]
     counts = {(v, n): stats.tables(rows, [runs[v, n, s]["answers"] for s in whole])

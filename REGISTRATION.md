@@ -24,7 +24,8 @@ With 250 doctors' labels, on macro F1:
 3. Skills first and basics only differ.
 4. Skills first and job first differ. Job first was slightly ahead in the pilot.
 
-All tests are two-sided.
+All tests are two-sided. Each hypothesis is judged by its own comparisons. The claims in the table under
+Analysis are stronger, because some need several wins.
 
 ## Has any data been looked at?
 
@@ -41,8 +42,8 @@ The public models we start from may have seen these published summaries. That af
 
 Five versions, each with 50 and with 250 doctors' labels, 10 repeats each: 100 training runs. Every
 version in a repeat gets the same doctors' labels. The four versions with a first stage get equal findings,
-examples (150,000) and steps (4,690). Basics only takes the settings of skills first, untuned. Repeats use random seeds 3 to 12. Seeds
-0 to 2 were used in the pilot and are left out.
+examples (150,000) and steps (4,690). Basics only takes the settings of skills first, untuned. Repeats use
+random seeds 3 to 12. Seeds 0 to 2 were used in the pilot and are left out.
 
 | Version | First stage, on 30,000 findings |
 |---|---|
@@ -52,15 +53,18 @@ examples (150,000) and steps (4,690). Basics only takes the settings of skills f
 | Same text | Fill-in-the-blank on the same summaries |
 | Basics only | The same first, second and fifth lessons as skills first, and two more "name the parts" |
 
+"Name the parts" stands in for "read the statistics" when a summary has no usable p-value, in both skills
+first and basics only. In skills first it also stands in for "direction" when a finding has no clear
+difference.
+
 Model: BioClinical ModernBERT-base. First-stage labels were made by gpt-6-luna from 25,000 open access
 trial summaries, none of them an article in the doctors' dataset. 87 that share a trial number with one
 were removed. A check of 600 labels by a second AI model found 94% clean.
 
 ## Sample size
 
-2,088 locked questions from 842 articles, and 10 repeats. In simulations of one
-comparison at the strictest corrected threshold, a true gain of about 4 points in
-macro F1 counts as a win 90% of the time, and one of about 3 points 46%.
+2,088 locked questions from 842 articles, and 10 repeats. In simulations of one comparison at the strictest
+corrected threshold, a true gain of about 4 points in macro F1 counts as a win 90% of the time, and one of about 3 points 46%.
 
 ## Outcomes
 

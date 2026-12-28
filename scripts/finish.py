@@ -3,7 +3,6 @@
 Only then is results/<name>_complete.json written, which ends the run on the GPU machine.
 """
 
-import json
 import sys
 
 from degrees import lock
@@ -11,7 +10,7 @@ from degrees import lock
 
 def main(name: str) -> dict:
     out = lock.verify(name)
-    (lock.ROOT / f"results/{name}_complete.json").write_text(json.dumps(out))
+    lock.save(lock.ROOT / f"results/{name}_complete.json", out)
     print(len(out["done"]), "done,", len(out["failed"]), "failed twice", flush=True)
     return out
 
