@@ -44,6 +44,8 @@ def write(path, note: str, seeds: list[int], versions: list[dict], cfg: dict) ->
 def main(name: str, findings: int) -> None:
     cfg = tomllib.loads((ROOT / f"configs/{name}_tune.toml").read_text())
     best = choose(cfg, ROOT / f"results/runs/{name}_tune")
+    if len(best) < 6:
+        raise SystemExit(f"only {list(best)} have a working try: stopping")
     write(ROOT / f"configs/{name}_small.toml", "Step 6c: the chosen settings on a third seed.", [2],
           list(best.values()), cfg)
     large = [{**v, "findings": findings} for v in best.values() if v["first"] != "none"]
