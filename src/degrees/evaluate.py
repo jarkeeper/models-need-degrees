@@ -47,15 +47,21 @@ def job_scores(rows: list[dict], got: list[dict]) -> dict[str, float]:
             "built_macro_f1": macro_f1(y, [g["built"] for g in got])}
 
 
-def skill_scores(model, enc, tests: dict[str, list], device) -> dict[str, float]:
-    """Share right, with each kind of answer counting equally where answers are fixed phrases."""
+def skill_scores(model, enc, tests: dict[str, list], device, keep: list | None = None) -> dict[str, float]:
+    """Share right, with each kind of answer counting equally where answers are fixed phrases.
+
+    The option picked for every question is added to keep, so odd scores can be explained later.
+    """
     from degrees.train import answer
 
-    out = {}
+    out, raw = {}, {}
     for name, qs in tests.items():
-        hits = {}
-        for q, g in zip(qs, answer(model, enc, qs, device), strict=True):
+        hits, got = {}, answer(model, enc, qs, device)
+        raw[name] = "".join(map(str, got))
+        for q, g in zip(qs, got, strict=True):
             kind = q.options[q.answer] if name in ("parts", "statistics", "difference") else "all"
             hits.setdefault(kind, []).append(g == q.answer)
         out[name] = sum(sum(v) / len(v) for v in hits.values()) / len(hits)
+    if keep is not None:
+        keep.append(raw)
     return out

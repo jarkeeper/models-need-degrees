@@ -1,0 +1,27 @@
+# The whole pilot in miniature, to find faults before the long run. Its scores mean nothing.
+rehearsal_tests = 24
+test_pool = "validation"
+seeds = [0]
+labels = [50, 250]
+batch = 32
+label_batch = 16
+versions = [
+  { name = "job_only_e10", first = "none", lr = 3e-5, epochs = 2 },
+  { name = "job_only_e20", first = "none", lr = 3e-5, epochs = 3 },
+  { name = "job_only_e40", first = "none", lr = 3e-5, epochs = 4 },
+  { name = "skills_first_lr1e-5", first = "skills", findings = 100, lr_first = 1e-5, lr = 3e-5, epochs = 2 },
+  { name = "skills_first_lr3e-5", first = "skills", findings = 100, lr_first = 3e-5, lr = 3e-5, epochs = 2 },
+  { name = "skills_first_lr1e-4", first = "skills", findings = 100, lr_first = 1e-4, lr = 3e-5, epochs = 2 },
+  { name = "skills_no_find_lr1e-5", first = "skills_no_find", findings = 100, lr_first = 1e-5, lr = 3e-5, epochs = 2 },
+  { name = "skills_no_find_lr3e-5", first = "skills_no_find", findings = 100, lr_first = 3e-5, lr = 3e-5, epochs = 2 },
+  { name = "skills_no_find_lr1e-4", first = "skills_no_find", findings = 100, lr_first = 1e-4, lr = 3e-5, epochs = 2 },
+  { name = "same_text_lr1e-5", first = "blanks", findings = 100, lr_first = 1e-5, lr = 3e-5, epochs = 2 },
+  { name = "same_text_lr3e-5", first = "blanks", findings = 100, lr_first = 3e-5, lr = 3e-5, epochs = 2 },
+  { name = "same_text_lr1e-4", first = "blanks", findings = 100, lr_first = 1e-4, lr = 3e-5, epochs = 2 },
+  { name = "job_first_lr1e-5", first = "job", findings = 100, lr_first = 1e-5, lr = 3e-5, epochs = 2 },
+  { name = "job_first_lr3e-5", first = "job", findings = 100, lr_first = 3e-5, lr = 3e-5, epochs = 2 },
+  { name = "job_first_lr1e-4", first = "job", findings = 100, lr_first = 1e-4, lr = 3e-5, epochs = 2 },
+  { name = "fake_skills_lr1e-5", first = "fake", findings = 100, lr_first = 1e-5, lr = 3e-5, epochs = 2 },
+  { name = "fake_skills_lr3e-5", first = "fake", findings = 100, lr_first = 3e-5, lr = 3e-5, epochs = 2 },
+  { name = "fake_skills_lr1e-4", first = "fake", findings = 100, lr_first = 1e-4, lr = 3e-5, epochs = 2 },
+]

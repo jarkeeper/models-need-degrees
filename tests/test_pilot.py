@@ -23,6 +23,8 @@ def test_equal_tries_and_the_best_is_carried_on(tmp_path):
     best = pick.choose(cfg, tmp_path)
     assert best["job_only"]["epochs"] == 40 and len(best) == 6
     assert all(v["lr_first"] == 1e-4 for k, v in best.items() if k != "job_only")
+    (tmp_path / "job_only_e40-250-1.json").unlink()  # a try that failed on one seed is out
+    assert pick.choose(cfg, tmp_path)["job_only"]["epochs"] == 10
     pick.write(tmp_path / "x.toml", "n.", [2], list(best.values()), cfg)
     again = tomllib.loads((tmp_path / "x.toml").read_text())
     assert again["versions"] == list(best.values()) and again["labels"] == [50, 250]

@@ -86,6 +86,21 @@ Five runs each, as mean macro F1 ([results/baseline.json](results/baseline.json)
 
 The label maker scores 93.7 on the same questions.
 
+## Pilot rules, written before it ran
+
+- Every version gets three tries on seeds 0 and 1 with 3,000 findings: three first-stage learning rates,
+  or for job only, 10, 20 or 40 passes over the human labels.
+- The try with the best average of the two outcomes at 250 labels is kept. A try that fails on a seed is
+  out. Choosing on those seeds flatters all versions a little, so pilot scores are for decisions, not claims.
+- The kept settings then run on seed 2 with 3,000 findings, and on seeds 0 to 2 with 30,000. They are not
+  tuned again for 30,000.
+- **A skill counts as learned** if, straight after its own block and averaged over seeds, it is at least
+  10 points above the untrained model and above word counting
+  ([results/shortcuts_full.json](results/shortcuts_full.json)). How much of it is left at the end of the
+  first stage is reported beside it.
+- The pilot stops the experiment only if skills are not learned, something is broken, or the cost is too
+  high. Skills failing to win is not a reason to stop.
+
 ## Limits
 
 - It tests one model.
