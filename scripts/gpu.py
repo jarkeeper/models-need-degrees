@@ -73,6 +73,16 @@ def create() -> None:
     with open(STATE.with_name("gpu_timer.log"), "a") as log:
         subprocess.Popen(["caffeinate", "-i", sys.executable, __file__, "timer", str(d["id"])],
                          start_new_session=True, stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(30):  # a rental can be accepted and then undone by the provider when it is sold out
+        time.sleep(10)
+        now = find(d["id"])
+        if now is None:
+            STATE.unlink()
+            raise SystemExit("the provider undid it, nothing is rented: not available in this region")
+        if now["status"] == "active":
+            print("running", flush=True)
+            return
+    print("it exists but has not started after five minutes: run status")
 
 
 def delete(machine: int | None = None) -> None:
