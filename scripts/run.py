@@ -3,6 +3,7 @@
 One JSON file per run goes to results/runs/<config name>/. Weights stay in runs/ and are never released.
 """
 
+import copy
 import functools
 import gc
 import hashlib
@@ -61,6 +62,11 @@ def same_or_stop(old: dict, new: dict, where: Path) -> None:
         raise SystemExit(f"{where} was made with other settings, code or data. Move it or rename the config.")
 
 
+@functools.cache  # loading asks the model hub several things, so do it once and copy
+def untrained():
+    return pretrained()
+
+
 def say(x) -> None:
     print(time.strftime("%H:%M:%S"), x, flush=True)
 
@@ -112,7 +118,7 @@ def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, d
     if not todo:
         return
     start, first = time.time(), {}
-    model = pretrained().to(device)
+    model = copy.deepcopy(untrained()).to(device)
     saved = keep / f"{version['name']}-{seed}.pt"
     if kind != "none":
         if saved.exists():
