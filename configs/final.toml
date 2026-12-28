@@ -1,0 +1,13 @@
+# Step 8, the final runs on the locked questions. Settings from the pilot. Seeds 0 to 2 chose them, so they are not used here.
+test_pool = "locked"
+seeds = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+labels = [50, 250]
+batch = 32
+label_batch = 16
+versions = [
+  { name = "job_only", first = "none", lr = 3e-05, epochs = 40 },
+  { name = "skills_first", first = "skills", findings = 30000, lr_first = 3e-05, lr = 3e-05, epochs = 10 },
+  { name = "job_first", first = "job", findings = 30000, lr_first = 0.0001, lr = 3e-05, epochs = 10 },
+  { name = "same_text", first = "blanks", findings = 30000, lr_first = 1e-05, lr = 3e-05, epochs = 10 },
+  { name = "fake_skills", first = "fake", findings = 30000, lr_first = 1e-05, lr = 3e-05, epochs = 10 },
+]

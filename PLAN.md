@@ -12,7 +12,8 @@ Each version has a first stage, then trains on the same 50 or 250 doctors' label
 | Fake skills | Five useless questions of the same shape on the same summaries |
 
 Skills first, job first and fake skills use equal findings, examples and steps. The pilot adds two
-more: skills without "find the sentence", and ordinary fill-in-the-blank on the same summaries.
+more: skills with "find the sentence" replaced by more "name the parts", and **same text**, which is
+ordinary fill-in-the-blank on the same summaries. Same text is also in the final runs.
 
 **The five skills:** name the parts, read the statistics, difference or not, direction, find the
 sentence. Half of all questions that name both treatments have them swapped.
@@ -53,26 +54,7 @@ locked until the final runs. Articles never cross pools.
 2. **Right both ways round:** right as written and with the treatments swapped. Questions that compare
    with a time point are left out.
 
-**Main result, at 250 labels:** skills first against job only, fake skills and job first, on both
-outcomes. That is six tests, corrected together. The same six at 50 labels are secondary.
-
-| Claim | Needed at 250 labels |
-|---|---|
-| Skills help | Beats both job only and fake skills on the same outcome |
-| Skills beat labelling the job | Also beats job first on it |
-| No useful gain | The top of the interval is below 3 points |
-| Otherwise | We cannot tell |
-
-Runs are compared seed by seed, and errors come from resampling articles and seeds. The baseline showed
-that repeats differ by about 2.6 points on 600 questions, more than first assumed. With that spread, in
-simulations ([results/power.json](results/power.json)) at the strictest corrected threshold:
-
-| True gain in macro F1 | Caught with 10 seeds | Caught with 20 seeds |
-|---|---:|---:|
-| About 2 points | 19% | 54% |
-| About 3 points | 57% | 96% |
-
-So the final runs should use 20 seeds.
+The rules for the final runs are in [Final runs](#final-runs-written-before-they-start).
 
 ## Baseline: job only, on validation
 
@@ -123,6 +105,61 @@ are for decisions, not claims. Everything is in [results/pilot.json](results/pil
   examples. Human labels add little to it. Skills first scores 82.1 at that point.
 - The fake questions were learned, with loss near zero, yet that version did far worse than no first stage
   at all. Beating it is a weak test.
+
+## Final runs, written before they start
+
+**Runs.** Five versions (job only, skills first, job first, same text, fake skills), 50 and 250 doctors'
+labels, 10 repeats: 100 runs. Settings are the pilot's choices, with 30,000 findings, in
+[configs/final.toml](configs/final.toml). The repeats use random seeds 3 to 12. Seeds 0 to 2 helped
+choose the settings, so they are not used.
+
+**Questions.** The 2,088 locked questions, from 842 articles. No model here has answered them, and no
+choice was made on them. Scores are hidden while the runs go, and are worked out once, after all of them.
+
+**Main result, at 250 labels.** Skills first against each other version, on both outcomes: eight tests,
+corrected together (Holm). The same eight at 50 labels are secondary and corrected on their own.
+"Beats" means a corrected p-value below 0.05. Each outcome gets its own claim.
+
+| Claim | Needed at 250 labels |
+|---|---|
+| Skills help | Beats job only, fake skills and same text on the same outcome |
+| Skills beat labelling the job | Also beats job first on it |
+| Labelling the job beats skills | Job first beats skills first on it |
+| No useful gain | The top of the 95% interval over job only is below 3 points |
+| We cannot tell if skills help | Neither the first nor the fourth |
+
+Runs are compared repeat by repeat. Errors come from resampling both articles and repeats, with a t
+distribution because there are few repeats ([src/degrees/stats.py](src/degrees/stats.py)). The analysis
+is [scripts/analyse.py](scripts/analyse.py), tested on made-up answers with known gains.
+
+**What 10 repeats can catch**, in simulations at the strictest corrected threshold
+([results/power.json](results/power.json)):
+
+| True gain in macro F1 | Caught |
+|---|---:|
+| About 2 points | 15% |
+| About 3 points | 49% |
+| About 4 points | 92% |
+| About 5.5 points | 99% |
+
+The pilot gaps to job only were about 6 points on both outcomes. A gap as small as the pilot's 1.4 points
+between job first and skills first on macro F1 will probably stay undecided.
+
+**If something goes wrong**
+- A failed run is tried once more with the same settings and code.
+- If any run of a repeat is still missing, that repeat is left out for every version, and we say so.
+- With fewer than five whole repeats, nothing is claimed.
+- No repeats are added after the scores are seen.
+
+**Also reported, without claims:** scores before any doctors' label, the answer built from the model's own
+skill answers against its direct answer, how much of each skill is left, and the label maker's own score
+on the same questions.
+
+**Changed after the pilot, before the locked questions were opened**
+- Same text moved from pilot only to the final runs, and "skills help" now needs to beat it too. The
+  fake skills made the model so much worse that beating them proves little.
+- 10 repeats, not 20. The gaps were larger than assumed, and 20 would have cost about $68.
+- "Labelling the job beats skills" was added as a claim, because the pilot pointed that way.
 
 ## Limits
 

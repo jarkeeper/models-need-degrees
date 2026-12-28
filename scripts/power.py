@@ -40,7 +40,7 @@ def trial(job):
 
 
 def main():
-    grid = [(g, s) for s in (10, 20) for g in (0.0, 0.025, 0.04)]
+    grid = [(g, s) for s in (10,) for g in (0.0, 0.025, 0.04, 0.06, 0.08)]
     jobs = [(1000 * i + t, g, s) for i, (g, s) in enumerate(grid) for t in range(TRIES)]
     with ProcessPoolExecutor(4) as ex:
         got = list(ex.map(trial, jobs, chunksize=4))
@@ -50,7 +50,7 @@ def main():
         out.append({"gain_put_in": g * 100, "average_f1_gain_points": round(float(np.mean(seen)) * 100, 2),
                     "seeds": s, "tries": TRIES,
                     "p_below_0.05": float(np.mean(np.array(p) < 0.05)),
-                    "p_below_0.0083": float(np.mean(np.array(p) < 0.05 / 6)),
+                    "p_below_0.00625": float(np.mean(np.array(p) < 0.05 / 8)),
                     "interval_width_points": round(float(np.mean(w)) * 100, 2)})
         print(out[-1])
     (ROOT / "results/power.json").write_text(json.dumps(out, indent=1))

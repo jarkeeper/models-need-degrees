@@ -5,7 +5,7 @@
   "seeds": 10,
   "tries": 160,
   "p_below_0.05": 0.01875,
-  "p_below_0.0083": 0.00625,
+  "p_below_0.00625": 0.00625,
   "interval_width_points": 4.14
  },
  {
@@ -14,7 +14,7 @@
   "seeds": 10,
   "tries": 160,
   "p_below_0.05": 0.4625,
-  "p_below_0.0083": 0.1875,
+  "p_below_0.00625": 0.15,
   "interval_width_points": 3.96
  },
  {
@@ -23,34 +23,25 @@
   "seeds": 10,
   "tries": 160,
   "p_below_0.05": 0.8375,
-  "p_below_0.0083": 0.56875,
+  "p_below_0.00625": 0.4875,
   "interval_width_points": 3.96
  },
  {
-  "gain_put_in": 0.0,
-  "average_f1_gain_points": 0.02,
-  "seeds": 20,
-  "tries": 160,
-  "p_below_0.05": 0.0375,
-  "p_below_0.0083": 0.00625,
-  "interval_width_points": 2.75
- },
- {
-  "gain_put_in": 2.5,
-  "average_f1_gain_points": 1.9,
-  "seeds": 20,
-  "tries": 160,
-  "p_below_0.05": 0.8375,
-  "p_below_0.0083": 0.54375,
-  "interval_width_points": 2.7
- },
- {
-  "gain_put_in": 4.0,
-  "average_f1_gain_points": 2.85,
-  "seeds": 20,
+  "gain_put_in": 6.0,
+  "average_f1_gain_points": 4.28,
+  "seeds": 10,
   "tries": 160,
   "p_below_0.05": 1.0,
-  "p_below_0.0083": 0.95625,
-  "interval_width_points": 2.65
+  "p_below_0.00625": 0.91875,
+  "interval_width_points": 3.88
+ },
+ {
+  "gain_put_in": 8.0,
+  "average_f1_gain_points": 5.52,
+  "seeds": 10,
+  "tries": 160,
+  "p_below_0.05": 1.0,
+  "p_below_0.00625": 0.9875,
+  "interval_width_points": 3.82
  }
 ]

@@ -158,7 +158,8 @@ def one(cfg, name, version, seed, made_by, out, keep, enc, train, test, tests, d
         part.write_text(json.dumps(res))
         part.rename(part.with_suffix(".json"))
         (out / f"{version['name']}-{seed}.failed").unlink(missing_ok=True)
-        say(f"{version['name']} labels {n} seed {seed} {res['scores']}")
+        shown = "scores hidden until every run is done" if cfg["test_pool"] == "locked" else res["scores"]
+        say(f"{version['name']} labels {n} seed {seed} {shown}")
 
 
 if __name__ == "__main__":
