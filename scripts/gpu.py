@@ -62,7 +62,10 @@ def create() -> None:
     try:
         d = doctl("create", NAME, "--size", SIZE, "--region", REGION, "--image", IMAGE,
                   "--ssh-keys", KEY)[0]
-    except Exception:
+    except Exception as e:
+        if ": 422 " in str(e):  # refused outright, so nothing exists
+            STATE.unlink()
+            raise SystemExit(f"refused, nothing was rented: {e}") from None
         print(f"creation failed or is unclear: look for {NAME} before trying again")
         raise
     print("created", d["id"], flush=True)
