@@ -1,6 +1,21 @@
 {
+ "model": "gpt-6.3-astra",
+ "effort": "xhigh",
+ "review_script_sha256": "10728369a4dc86dcaa8c1d2fb6d4b4f0666c14977a7b37dafdb8b06acd85b7cd",
  "findings": 600,
  "both_passes_agree_with_luna_and_the_names": 565,
  "share": 0.9417,
- "passes_agree_with_each_other": 0.985
+ "passes_agree_with_each_other": 0.985,
+ "share_95_interval": [
+  0.92,
+  0.9578
+ ],
+ "problems": {
+  "opposite direction, both passes": 2,
+  "both say not stated, the summary only says improved or better": 10,
+  "both say not stated, other": 6,
+  "luna said no difference, both say not stated": 3,
+  "answer right, names doubted": 5,
+  "the two passes disagree": 9
+ }
 }

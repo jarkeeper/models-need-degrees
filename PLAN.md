@@ -20,6 +20,26 @@ sentence. Half of all questions that name both treatments have them swapped.
 **Where first-stage labels come from:** gpt-6-luna lists the findings in 25,000 open access trial
 summaries. Code makes the p-value labels and the fake skills.
 
+## Were the labels good enough?
+
+| Check | Result |
+|---|---|
+| Against doctors' labels, 600 questions | 94.0% right |
+| First prompt, GPT 6.3 Astra, 898 findings | About 86% right |
+| Corrected prompt, GPT 6.3 Astra twice, 237 findings | 97.0% clean |
+| **Full set, GPT 6.3 Astra twice, 600 random findings** | **94.2% clean** (95% interval 92.0% to 95.8%) |
+
+"Clean" means both passes gave the label maker's answer and accepted the names. The bar, set before the
+full run, was 90%. The first prompt missed it, one correction was allowed, and its labels are not used.
+The most common problem left is a label that gives a direction when the summary only says a result
+"improved".
+
+A person approved GPT 6.3 Astra's answers to 89 findings from the first prompt after seeing them. That
+is not an independent check. The doctors' labels are the only independent human one.
+
+Word counting alone cannot answer the job question (33%, the same as guessing), but it gets 79% on
+"find the sentence". A skill counts as learned only if the model beats word counting on it.
+
 ## Human questions
 
 From Evidence Inference 2.0, a question is kept when its label and reasoning are marked valid, the

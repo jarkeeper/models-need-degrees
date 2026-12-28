@@ -1,0 +1,11 @@
+{
+ "note": "Labels made with the first prompt, which was then corrected. Not used for training.",
+ "findings": 898,
+ "agreed_by_luna_and_two_medium_effort_passes": 838,
+ "of_those_sampled_and_settled_at_xhigh": 29,
+ "luna_right_in_that_sample": 26,
+ "disputed_and_settled_at_xhigh": 60,
+ "luna_right_in_the_disputed": 25,
+ "estimated_share_right": 0.864,
+ "human_review": "A person saw the settled answers first and approved all 89. Not an independent check."
+}

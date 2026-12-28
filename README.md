@@ -6,7 +6,7 @@ should the same text, labels and training go straight into the job?
 **The job.** Read the summary of a medical trial. Compared with treatment B, did treatment A make a
 result go up, go down, or make no clear difference?
 
-**Status.** The data and labels are being checked. No model has been trained, so there are no results.
+**Status.** The data and labels are ready and checked. No model has been trained, so there are no results.
 [PLAN.md](PLAN.md) says what will be compared and what would count as a win.
 
 ## What is here

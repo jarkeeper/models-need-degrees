@@ -1,4 +1,7 @@
 {
+ "model": "gpt-6.3-astra",
+ "effort": "xhigh",
+ "review_script_sha256": "10728369a4dc86dcaa8c1d2fb6d4b4f0666c14977a7b37dafdb8b06acd85b7cd",
  "findings": 237,
  "both_passes_agree_with_luna_and_the_names": 230,
  "share": 0.9705,
