@@ -4,6 +4,7 @@ usage: gpu_watch.py    Runs on this Mac beside the timer in gpu.py, which delete
 """
 
 import hashlib
+import json
 import subprocess
 import time
 
@@ -37,21 +38,30 @@ def sync() -> None:
 
 
 def same() -> bool:
+    """Every file on the machine is here, unchanged, and the list of finished runs is among them."""
     lines = over("cd /root/mnd && find results configs -type f | xargs sha256sum").splitlines()
     pairs = [x.split(maxsplit=1) for x in lines]
-    return bool(pairs) and all(
+    names = {name for _, name in pairs}
+    if "results/final_complete.json" not in names:
+        return False
+    listed = json.loads((gpu.ROOT / "results/final_complete.json").read_text())
+    if not {f"results/runs/final/{x}.json" for x in listed["done"]} <= names:
+        return False
+    return all(
         hashlib.sha256((gpu.ROOT / name).read_bytes()).hexdigest() == h for h, name in pairs)
 
 
 def main() -> None:
-    while gpu.STATE.exists():
+    machine = gpu.saved()["id"]
+    while gpu.STATE.exists() and gpu.saved()["id"] == machine:
         try:
+            configure()
             ended = "yes" in over("test -f /root/logs/done && echo yes || true")
             sync()
             print(time.ctime(), "copied", flush=True)
             if ended and same():
                 print("work ended and every copy matches: deleting", over("cat /root/logs/done"), flush=True)
-                gpu.delete()
+                gpu.delete(machine)
                 return
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(time.ctime(), "will try again:", str(e)[:300], flush=True)

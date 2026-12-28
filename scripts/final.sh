@@ -1,22 +1,23 @@
 #!/bin/sh
 # The final runs, unattended, on the GPU machine. usage: final.sh
-# A miniature run on validation must finish without a fault first. A failed run is tried once more.
-# When the final runs end it writes /root/logs/done, so the watcher on the Mac copies everything back and
-# deletes the machine. If the miniature run fails it stops there for a look, and the timer still applies.
+# A miniature run on validation must finish without a fault first. A failed run gets one more try.
+# Writes /root/logs/done only when every planned run has finished or failed twice. The watcher on the Mac
+# then copies everything back and deletes the machine. Otherwise it writes /root/logs/held and waits for a
+# look, with the rental timer still running.
 cd /root/mnd || exit 1
 py="$HOME/.local/bin/uv run --no-sync python"
-bad() { ls results/runs/$1/*.failed 2>/dev/null | wc -l; }
-$py scripts/run.py configs/rehearse_final.toml > /root/logs/rehearse.log 2>&1
-n=$(ls results/runs/rehearse_final/*.json 2>/dev/null | wc -l)
-if [ "$n" -ne 10 ] || [ "$(bad rehearse_final)" -ne 0 ]; then
-  echo "rehearsal: $n of 10 results, held for a look" > /root/logs/gate
-  exit 1
-fi
+held() { echo "$1" > /root/logs/held; exit 1; }
+$py -c "import sys, torch; sys.exit(not torch.cuda.is_available())" || held "no GPU"
+rm -rf results/runs/rehearse_final runs/rehearse_final
+$py scripts/run.py configs/rehearse_final.toml > /root/logs/rehearse.log 2>&1 || held "the rehearsal stopped"
+$py scripts/finish.py rehearse_final >> /root/logs/rehearse.log 2>&1 || held "the rehearsal is not complete"
+grep -q '"failed": \[\]' results/rehearse_final_complete.json || held "the rehearsal had failures"
 echo "rehearsal passed, final runs started $(date -u +%T)" > /root/logs/gate
-$py scripts/run.py configs/final.toml > /root/logs/final.log 2>&1
-code=$?
-if [ "$code" -ne 0 ] || [ "$(bad final)" -ne 0 ]; then
-  $py scripts/run.py configs/final.toml > /root/logs/final_again.log 2>&1
-  code=$?
-fi
-echo "exit $code, $(ls results/runs/final/*.json | wc -l) of 100 results, $(bad final) failed" > /root/logs/done
+for pass in 1 2 3 4; do
+  $py scripts/run.py configs/final.toml >> /root/logs/final.log 2>&1
+  if $py scripts/finish.py final >> /root/logs/final.log 2>&1; then
+    tail -1 /root/logs/final.log > /root/logs/done
+    exit 0
+  fi
+done
+held "runs are still missing after four passes"

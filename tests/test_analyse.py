@@ -14,65 +14,116 @@ import analyse
 from degrees import skills
 
 FINAL = Path(__file__).parents[1] / "configs/final.toml"
+NAMES = ["job_only", "skills_first", "job_first", "same_text", "basics"]
 ROWS = [{"id": str(i), "article": str(i // 3), "label": ("up", "down", "none")[i % 3],
          "time_point": i % 10 == 0} for i in range(900)]
 
 
-def made_up(tmp_path, monkeypatch, right, skip=()):
-    """One file per planned run. right is each version's chance of a right answer."""
-    cfg, rng = tomllib.loads(FINAL.read_text()), np.random.default_rng(0)
-    (tmp_path / "configs").mkdir()
-    (tmp_path / "configs/final.toml").write_text(FINAL.read_text())
-    folder = tmp_path / "results/runs/final"
-    folder.mkdir(parents=True)
+@pytest.fixture
+def made_up(tmp_path, monkeypatch):
+    """Writes one file per planned run. right is each version's chance of a right answer."""
+    def make(right, failed=()):
+        cfg, rng = tomllib.loads(FINAL.read_text()), np.random.default_rng(0)
+        folder = tmp_path / "results/runs/final"
+        folder.mkdir(parents=True)
+        (tmp_path / "configs").mkdir()
+        (tmp_path / "configs/final.toml").write_text(FINAL.read_text())
+        (tmp_path / "results/lock.json").write_text(json.dumps({"code_and_data": "x", "settings": "y"}))
+        monkeypatch.setattr(analyse, "ROOT", tmp_path)
+        monkeypatch.setattr(analyse, "FILES", {"settings": tmp_path / "configs/final.toml"})
+        monkeypatch.setattr(analyse, "sha", lambda f: "y")
+        monkeypatch.setattr(analyse, "load", lambda pool: ROWS)
 
-    def answers(p):
-        out = []
-        for r in ROWS:
-            d = r["label"] if rng.random() < p else str(rng.choice(["up", "down", "none"]))
-            out.append({"id": r["id"], "direct": d, "swapped": skills.FLIP[d], "built": d})
-        return out
+        def answers(p):
+            out = []
+            for r in ROWS:
+                d = r["label"] if rng.random() < p else str(rng.choice(["up", "down", "none"]))
+                out.append({"id": r["id"], "direct": d, "swapped": skills.FLIP[d], "built": d})
+            return out
 
-    for v in cfg["versions"]:
-        for n in cfg["labels"]:
-            for s in cfg["seeds"]:
-                if (v["name"], n, s) not in skip:
-                    (folder / f"{v['name']}-{n}-{s}.json").write_text(json.dumps({
-                        "made_by": {"code_and_data": "x"}, "pool": "locked", "version": v, "labels": n,
-                        "seed": s, "answers": answers(right[v["name"]]),
-                        "first_stage": {"job_before_labels": answers(0.3)}}))
-    monkeypatch.setattr(analyse, "ROOT", tmp_path)
-    monkeypatch.setattr(analyse, "load", lambda pool: ROWS)
-    return folder
-
-
-def test_known_gains_give_the_right_claims(tmp_path, monkeypatch):
-    made_up(tmp_path, monkeypatch, {"skills_first": 0.75, "job_only": 0.6, "same_text": 0.6,
-                                    "fake_skills": 0.3, "job_first": 0.9})
-    out = analyse.main("final")
-    assert len(out["main_250"]["tests"]) == 8 and out["left_out"] == []
-    for c in out["main_250"]["claims"].values():
-        assert c == {"skills_help": True, "skills_beat_labelling_the_job": False,
-                     "labelling_the_job_beats_skills": True, "no_useful_gain_over_job_only": False,
-                     "cannot_tell_if_skills_help": False}
-
-
-def test_beating_only_the_fake_skills_is_not_help(tmp_path, monkeypatch):
-    made_up(tmp_path, monkeypatch, {"skills_first": 0.6, "job_only": 0.6, "same_text": 0.6,
-                                    "fake_skills": 0.3, "job_first": 0.6})
-    for c in analyse.main("final")["main_250"]["claims"].values():
-        assert not c["skills_help"] and not c["skills_beat_labelling_the_job"]
+        done = []
+        for v in cfg["versions"]:
+            made_by = {"code_and_data": "x", "revision": analyse.REVISION, "test_pool": "locked", "batch": 32,
+                       "label_batch": 16, "version": v}
+            for n in cfg["labels"]:
+                for s in cfg["seeds"]:
+                    run = f"{v['name']}-{n}-{s}"
+                    if run in failed:
+                        continue
+                    done.append(run)
+                    (folder / f"{run}.json").write_text(json.dumps({
+                        "made_by": made_by, "pool": "locked", "version": v, "labels": n, "seed": s,
+                        "answers": answers(right[v["name"]]), "skills": {"parts": 0.5},
+                        "first_stage": {"job_before_labels": answers(0.3),
+                                        "skills_after_each_block": [{"parts": 0.4}, {"parts": 0.9}]}}))
+        (tmp_path / "results/final_complete.json").write_text(
+            json.dumps({"done": done, "failed": list(failed)}))
+        return tmp_path / "results"
+    return make
 
 
-def test_a_seed_with_a_missing_run_is_left_out_for_every_version(tmp_path, monkeypatch):
-    right = dict.fromkeys(["skills_first", "job_only", "same_text", "fake_skills", "job_first"], 0.6)
-    folder = made_up(tmp_path, monkeypatch, right, skip={("same_text", 50, 7)})
-    out = analyse.main("final")
-    assert out["left_out"] == [7] and len(out["main_250"]["tests"]["job_only macro_f1"]["by_seed"]) == 9
-    for s in (3, 4, 5, 6, 8):
-        (folder / f"job_only-250-{s}.json").unlink()
-    with pytest.raises(SystemExit, match="whole seeds"):
-        analyse.main("final")
+def true_claims(out):
+    return {k for k, v in out["claims"].items() if v}
+
+
+def test_basics_that_help_and_a_job_that_wins(made_up):
+    made_up({"job_only": 0.6, "same_text": 0.6, "basics": 0.75, "skills_first": 0.85, "job_first": 0.95})
+    out = analyse.main()
+    assert [len(t) for g in ("main", "secondary") for t in out[g].values()] == [6] * 4
+    assert true_claims(out) == {"basics_help", "all_five_skills_help", "labelling_the_job_beats_skills",
+                                "the_two_halves_of_the_job_add_to_basics"}
+
+
+def test_skills_that_only_work_because_of_the_job_do_not_count_as_basics(made_up):
+    made_up({"job_only": 0.6, "same_text": 0.6, "basics": 0.6, "skills_first": 0.8, "job_first": 0.8})
+    assert true_claims(analyse.main()) == {"all_five_skills_help", "the_two_halves_of_the_job_add_to_basics",
+                                           "basics_have_no_useful_gain"}
+
+
+def test_a_real_gap_under_three_points_is_not_a_win():
+    t = {"gain": 0.02, "p_corrected": 0.001, "high": 0.028}
+    assert not any(analyse.claims({f"{x} - {y}": {**t, "high": 0.05} for x, y in analyse.PAIRS}).values())
+
+
+def test_a_repeat_with_a_failed_run_is_left_out_for_every_version(made_up):
+    made_up(dict.fromkeys(NAMES, 0.6), failed=["same_text-50-7"])
+    out = analyse.main()
+    assert out["left_out"] == [7]
+    assert len(out["main"]["macro_f1 at 250"]["basics - job_only"]["by_seed"]) == 9
+
+
+def test_too_few_whole_repeats_report_nothing(made_up):
+    made_up(dict.fromkeys(NAMES, 0.6), failed=[f"basics-250-{s}" for s in range(3, 9)])
+    with pytest.raises(SystemExit, match="too few"):
+        analyse.main()
+
+
+def test_nothing_is_read_before_the_runs_are_complete(made_up):
+    results = made_up(dict.fromkeys(NAMES, 0.6))
+    listed = json.loads((results / "final_complete.json").read_text())
+    (results / "final_complete.json").write_text(json.dumps({"done": listed["done"][:60], "failed": []}))
+    with pytest.raises(SystemExit, match="cover the plan"):
+        analyse.main()
+    (results / "final_complete.json").unlink()
+    with pytest.raises(SystemExit, match="not complete"):
+        analyse.main()
+
+
+@pytest.mark.parametrize("change", [{"evidence_only": True}, {"code_and_data": "other"}, {"batch": 64}])
+def test_a_run_made_another_way_is_refused(made_up, change):
+    results = made_up(dict.fromkeys(NAMES, 0.6))
+    f = results / "runs/final/basics-250-3.json"
+    r = json.loads(f.read_text())
+    f.write_text(json.dumps({**r, "made_by": {**r["made_by"], **change}}))
+    with pytest.raises(SystemExit, match="not the planned run"):
+        analyse.main()
+
+
+def test_changed_data_or_rules_are_refused(made_up, monkeypatch):
+    made_up(dict.fromkeys(NAMES, 0.6))
+    monkeypatch.setattr(analyse, "sha", lambda f: "changed")
+    with pytest.raises(SystemExit, match="changed after"):
+        analyse.main()
 
 
 def test_the_final_config_is_the_pilots_choice_on_new_seeds():
@@ -81,5 +132,6 @@ def test_the_final_config_is_the_pilots_choice_on_new_seeds():
              for n in ("small", "large")}
     want = {v["name"]: v for v in pilot["small"] if v["first"] == "none"} | {
         v["name"]: v for v in pilot["large"]}
-    assert all(v == want[v["name"]] for v in cfg["versions"]) and len(cfg["versions"]) == 5
+    want["basics"] = {**want["skills_first"], "name": "basics", "first": "basics"}  # not tuned on its own
+    assert [v["name"] for v in cfg["versions"]] == NAMES and all(v == want[v["name"]] for v in cfg["versions"])
     assert cfg["test_pool"] == "locked" and len(cfg["seeds"]) == 10 and not {0, 1, 2} & set(cfg["seeds"])

@@ -187,6 +187,16 @@ def skill_slots(f: dict, text: str, seed: int, use_find: bool = True,
             else parts(f, text, rng, rng.choice(role))]
 
 
+def basics_slots(f: dict, text: str, seed: int, unclear: frozenset = frozenset()) -> list[Question]:
+    """Only the three skills that do not add up to the job. More "name the parts" fills the other two slots."""
+    rng = random.Random(f"basics-{seed}-{f['id']}")
+    role = [w for w in ("a", "b", "result") if norm(f[w]) not in unclear]
+    rng.shuffle(role)
+    ask = [parts(f, text, rng, role[k % len(role)]) for k in range(3)]
+    return [ask[0], statistics(f, text, rng) or kind(f, text, rng, "result"), ask[1], ask[2],
+            find(f, text, rng, rng.random() < 0.5)]
+
+
 def job_slots(f: dict, text: str, seed: int) -> list[Question]:
     """The job question five times, reworded, with two or three copies swapped."""
     rng = random.Random(f"{seed}-{f['id']}")
@@ -256,7 +266,7 @@ def unclear_names(findings: list[dict]) -> dict[str, frozenset]:
 
 def versions(findings: list[dict], texts: dict[str, str], seed: int) -> dict[str, list[list[Question]]]:
     """First-stage questions as five blocks each. Block k holds slot k of every finding."""
-    out = {k: [[] for _ in range(5)] for k in ("skills", "skills_no_find", "job", "fake")}
+    out = {k: [[] for _ in range(5)] for k in ("skills", "skills_no_find", "basics", "job", "fake")}
     unclear = unclear_names(findings)
     keep = [f for f in findings if usable(f, texts[f["pmid"]])
             and norm(f["result"]) not in unclear[f["pmid"]]]
@@ -267,7 +277,7 @@ def versions(findings: list[dict], texts: dict[str, str], seed: int) -> dict[str
         names = unclear[f["pmid"]]
         real = skill_slots(f, text, seed, unclear=names)
         slots = {"skills": real, "skills_no_find": skill_slots(f, text, seed, False, names),
-                 "job": job_slots(f, text, seed),
+                 "basics": basics_slots(f, text, seed, names), "job": job_slots(f, text, seed),
                  "fake": fake_slots(f, text, seed, other, [len(q.options) for q in real])}
         for name, qs in slots.items():
             for k, q in enumerate(qs):

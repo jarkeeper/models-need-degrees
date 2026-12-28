@@ -9,11 +9,16 @@ Each version has a first stage, then trains on the same 50 or 250 doctors' label
 | Job only | None |
 | **Skills first** | Five skills, in order |
 | Job first | The job question on the same findings, five times each with different wording |
-| Fake skills | Five useless questions of the same shape on the same summaries |
+| Same text | Ordinary fill-in-the-blank on the same summaries |
+| **Basics only** | Three of the five skills: name the parts, read the statistics, find the sentence |
 
-Skills first, job first and fake skills use equal findings, examples and steps. The pilot adds two
-more: skills with "find the sentence" replaced by more "name the parts", and **same text**, which is
-ordinary fill-in-the-blank on the same summaries. Same text is also in the final runs.
+Every version with a first stage uses equal findings, examples and steps. Basics only fills the two empty
+places with more "name the parts". It is in the final runs and was not in the pilot. The pilot had two
+others: skills with "find the sentence" replaced by more "name the parts", and **fake skills**, five
+useless questions of the same shape.
+
+**Why basics only is there.** "Difference or not" and "direction" together give the job's answer. So if
+skills first wins, that may only show that practising the job in two halves helps.
 
 **The five skills:** name the parts, read the statistics, difference or not, direction, find the
 sentence. Half of all questions that name both treatments have them swapped.
@@ -108,42 +113,60 @@ are for decisions, not claims. Everything is in [results/pilot.json](results/pil
 
 ## Final runs, written before they start
 
-**Runs.** Five versions (job only, skills first, job first, same text, fake skills), 50 and 250 doctors'
+**Runs.** Five versions (job only, same text, basics only, skills first, job first), 50 and 250 doctors'
 labels, 10 repeats: 100 runs. Settings are the pilot's choices, with 30,000 findings, in
-[configs/final.toml](configs/final.toml). The repeats use random seeds 3 to 12. Seeds 0 to 2 helped
-choose the settings, so they are not used.
+[configs/final.toml](configs/final.toml). Basics only takes skills first's settings and gets no tuning of
+its own. The repeats use random seeds 3 to 12. Seeds 0 to 2 helped choose the settings, so they are not used.
 
-**Questions.** The 2,088 locked questions, from 842 articles. No model here has answered them, and no
-choice was made on them. Scores are hidden while the runs go, and are worked out once, after all of them.
+| Version | First-stage examples | First-stage steps | Steps on 50 labels | Steps on 250 labels |
+|---|---:|---:|---:|---:|
+| Job only | 0 | 0 | 160 | 640 |
+| Same text, basics only, skills first, job first | 150,000 | 4,690 | 40 | 160 |
 
-**Main result, at 250 labels.** Skills first against each other version, on both outcomes: eight tests,
-corrected together (Holm). The same eight at 50 labels are secondary and corrected on their own.
-"Beats" means a corrected p-value below 0.05. Each outcome gets its own claim.
+Job only gets more passes over the doctors' labels because that worked best for it in tuning.
 
-| Claim | Needed at 250 labels |
+**Questions.** The 2,088 locked questions, from 842 articles. No model here has answered them. Their
+labels and articles were used once, in the simulations below, to estimate what the test can catch. The
+code saves only the answers. Scores are worked out once, after every run is done.
+
+**Main result:** macro F1 at 250 labels, in six comparisons corrected together (Holm). A version **beats**
+another when the corrected p-value is below 0.05 and the gap is at least 3 points.
+
+| Claim | Needed |
 |---|---|
-| Skills help | Beats job only, fake skills and same text on the same outcome |
-| Skills beat labelling the job | Also beats job first on it |
-| Labelling the job beats skills | Job first beats skills first on it |
-| No useful gain | The top of the 95% interval over job only is below 3 points |
-| We cannot tell if skills help | Neither the first nor the fourth |
+| Basics help | Basics only beats job only and same text |
+| All five skills help | Skills first beats job only and same text |
+| The two halves of the job add to basics | All five skills help, and skills first beats basics only |
+| Skills beat labelling the job | All five skills help, and skills first beats job first |
+| Labelling the job beats skills | Job first beats skills first |
+| No useful gain, for basics or for all five | The top of the 95% interval over job only is below 3 points |
+| Otherwise | We cannot tell |
 
-Runs are compared repeat by repeat. Errors come from resampling both articles and repeats, with a t
-distribution because there are few repeats ([src/degrees/stats.py](src/degrees/stats.py)). The analysis
-is [scripts/analyse.py](scripts/analyse.py), tested on made-up answers with known gains.
+**Secondary, with no claims:** the same six comparisons for "right both ways round" at 250 labels, and for
+both scores at 50 labels. Each group is corrected on its own.
 
-**What 10 repeats can catch**, in simulations at the strictest corrected threshold
-([results/power.json](results/power.json)):
+Runs are compared repeat by repeat. Errors come from resampling both articles and repeats, so questions
+from one article are treated as linked, with a t distribution because there are few repeats
+([src/degrees/stats.py](src/degrees/stats.py)). The analysis is [scripts/analyse.py](scripts/analyse.py),
+tested on made-up answers with known gains.
 
-| True gain in macro F1 | Caught |
+**What 10 repeats can catch**, in simulations ([results/power.json](results/power.json)):
+
+| True gain in macro F1 | Counted as a win |
 |---|---:|
-| About 2 points | 15% |
-| About 3 points | 49% |
-| About 4 points | 92% |
-| About 5.5 points | 99% |
+| None | 0% |
+| About 3 points | 46% |
+| About 4 points | 90% |
+| About 5.5 points | 100% |
 
-The pilot gaps to job only were about 6 points on both outcomes. A gap as small as the pilot's 1.4 points
-between job first and skills first on macro F1 will probably stay undecided.
+In the pilot, skills first was about 6 points above job only. Job first was only 1.4 above skills first, so
+that pair will probably end as "we cannot tell".
+
+**Shared trials.** No lesson summary is an article behind a doctors' question. Two papers can still report
+one trial, so 85 lesson summaries that share a trial number with any doctors' article were removed
+([data/linked_trials.json](data/linked_trials.json)). The full papers were searched, but only 330 of the
+842 locked articles give a number, so some links may remain. They would favour every version with a first
+stage over job only.
 
 **If something goes wrong**
 - A failed run is tried once more with the same settings and code.
@@ -152,20 +175,26 @@ between job first and skills first on macro F1 will probably stay undecided.
 - No repeats are added after the scores are seen.
 
 **Also reported, without claims:** scores before any doctors' label, the answer built from the model's own
-skill answers against its direct answer, how much of each skill is left, and the label maker's own score
-on the same questions.
+skill answers against its direct answer, how much of each skill is left (on the validation questions), and
+the label maker's own score on the locked questions.
 
 **Changed after the pilot, before the locked questions were opened**
-- Same text moved from pilot only to the final runs, and "skills help" now needs to beat it too. The
-  fake skills made the model so much worse that beating them proves little.
+- Basics only replaced fake skills. Fake skills did so badly that beating them proves little, and we do
+  not know why, so nothing is claimed about it.
+- Same text moved from pilot only to the final runs.
+- One main score instead of two, and a smallest gap that counts.
 - 10 repeats, not 20. The gaps were larger than assumed, and 20 would have cost about $68.
 - "Labelling the job beats skills" was added as a claim, because the pilot pointed that way.
+- The 85 linked summaries were removed. The pilot was run with them.
 
 ## Limits
 
 - It tests one model.
 - No version shuffles the skills, so it says nothing about whether their order matters.
-- Skills first is told where the evidence is and job first is not. The pilot measures how much that
-  matters.
+- Skills first and basics only are told where the evidence is and job first is not. In the pilot, replacing
+  that lesson changed little.
+- Both kinds of lesson swap the two treatments in half of the questions that name both. Job first has about
+  twice as many of those, and only it practises turning "up" into "down". That may help it on "right both
+  ways round".
 - The label maker and one of its checkers are both OpenAI models and may share mistakes. Doctors'
   labels are the main check.

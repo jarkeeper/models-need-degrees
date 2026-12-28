@@ -1,6 +1,7 @@
 """Step 3, first part: score luna against doctors and label the first 300 summaries.
 
-usage: label_pilot.py validation | extract
+usage: label_pilot.py validation | extract | locked
+locked scores luna once on the final questions, and only after every final run is done.
 """
 
 import json
@@ -28,9 +29,15 @@ EFFORT = "low"
 CLASSES = ["up", "down", "none"]
 
 
-def validation():
-    rows = load("validation")
-    out = run_live("ask", rows, EFFORT, Budget(), "validation")
+def locked():
+    if not (ROOT / "results/final_complete.json").exists():
+        raise SystemExit("the final runs are not complete")
+    validation("locked")
+
+
+def validation(pool="validation"):
+    rows = load(pool)
+    out = run_live("ask", rows, EFFORT, Budget(), pool)
     saved, hit = [], 0
     for r, o in zip(rows, out, strict=True):
         s, a = numbered(r["text"])[1], o["out"] or {"answer": "fail", "evidence": 0}
@@ -38,14 +45,14 @@ def validation():
         good = bool(q) and any(contains(e, q) or contains(q, e) for e in r["evidence"])
         hit += good
         saved.append({"id": r["id"], "label": r["label"], "luna": a["answer"], "evidence_ok": good})
-    save_jsonl(PRIVATE / "luna_validation.jsonl", saved)
+    save_jsonl(PRIVATE / f"luna_{pool}.jsonl", saved)
     y, p = [x["label"] for x in saved], [x["luna"] for x in saved]
     res = {"recipe": recipe("ask", EFFORT), "questions": len(rows),
            "accuracy": sum(a == b for a, b in zip(y, p, strict=True)) / len(y),
            "macro_f1": f1_score(y, p, labels=CLASSES, average="macro"),
            "evidence_matches_doctors": hit / len(y),
            "confusion_rows_doctor_cols_luna": confusion_matrix(y, p, labels=CLASSES).tolist()}
-    (ROOT / "results/luna_validation.json").write_text(json.dumps(res, indent=1))
+    (ROOT / f"results/luna_{pool}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 
 
@@ -70,5 +77,5 @@ def extract():
               25000 * (n[0] * 0.05 + n[1] * 0.25) / 1e6))
 
 
-{"validation": validation, "extract": extract}[sys.argv[1]]()
+{"validation": validation, "extract": extract, "locked": locked}[sys.argv[1]]()
 print(f"spent so far ${spent():.3f}")

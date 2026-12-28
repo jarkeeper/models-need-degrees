@@ -78,6 +78,8 @@ def test_versions_are_matched(pilot):
         assert [q.source for q in v["skills_no_find"][block]] == [s for s, _ in base]
         assert [q.text for q in v["job"][block]] == [q.text for q in v["skills"][block]]
     assert not any(q.kind == "find" for b in v["skills_no_find"] for q in b)
+    assert [[q.source for q in b] for b in v["basics"]] == [[q.source for q in b] for b in v["skills"]]
+    assert {q.kind for b in v["basics"] for q in b} == {"parts", "statistics", "find"}
 
 
 def test_answers_are_balanced_over_positions_and_swaps(pilot):

@@ -10,5 +10,5 @@ versions = [
   { name = "skills_first", first = "skills", findings = 100, lr_first = 3e-05, lr = 3e-05, epochs = 2 },
   { name = "job_first", first = "job", findings = 100, lr_first = 0.0001, lr = 3e-05, epochs = 2 },
   { name = "same_text", first = "blanks", findings = 100, lr_first = 1e-05, lr = 3e-05, epochs = 2 },
-  { name = "fake_skills", first = "fake", findings = 100, lr_first = 1e-05, lr = 3e-05, epochs = 2 },
+  { name = "basics", first = "basics", findings = 100, lr_first = 3e-05, lr = 3e-05, epochs = 2 },
 ]

@@ -1,78 +1,116 @@
-"""The planned comparisons, fixed before the final runs. usage: analyse.py <config name>
+"""The planned comparisons, fixed before the final runs. usage: analyse.py
 
-Skills first against four other versions, on two outcomes: eight tests at 250 labels are the main result
-and are corrected together. The same eight at 50 labels are secondary and are corrected on their own.
-Only whole seeds count: a seed with any run missing is left out for every version, and named.
+The main result is macro F1 at 250 labels: six comparisons, corrected together. "Right both ways round" at
+250 labels, and both scores at 50, are secondary: the same six, corrected within each group, with no claims.
+Nothing is read until every planned run has finished or failed twice, and nothing is scored unless the
+code, data, settings and rules are the ones that were locked. A repeat with any run missing is left out for
+every version, and named.
 """
 
 import json
 import statistics as st
-import sys
 import tomllib
+
+from lock import FILES, sha
 
 from degrees import stats
 from degrees.data import ROOT, load
 from degrees.evaluate import job_scores
+from degrees.model import REVISION
 
-CONTROLS = ["job_only", "fake_skills", "same_text"]
-AGAINST = [*CONTROLS, "job_first"]
+PAIRS = [("basics", "job_only"), ("basics", "same_text"), ("skills_first", "job_only"),
+         ("skills_first", "same_text"), ("skills_first", "basics"), ("skills_first", "job_first")]
+VERSIONS = {v for p in PAIRS for v in p}
 OUTCOMES = {"macro_f1": (0, stats.f1), "both_ways": (1, stats.share)}
-FEWEST = 5  # whole seeds, or nothing is reported
-USEFUL = 0.03
+GROUPS = [("main", 250, "macro_f1"), ("secondary", 250, "both_ways"), ("secondary", 50, "macro_f1"),
+          ("secondary", 50, "both_ways")]
+FEWEST = 5  # whole repeats, or nothing is reported
+USEFUL = 0.03  # the smallest gap that counts as a win
 
 
-def claims(tests: dict[str, dict], outcome: str) -> dict:
-    """What may be said about one outcome. See the table in PLAN.md."""
-    def wins(other, sign=1):
-        t = tests[f"{other} {outcome}"]
-        return sign * t["gain"] > 0 and t["p_corrected"] < 0.05
+def claims(tests: dict[str, dict]) -> dict[str, bool]:
+    """What may be said, from the main group only. See the table in PLAN.md."""
+    def beats(x, y, sign=1):
+        t = tests[f"{x} - {y}"]
+        return sign * t["gain"] >= USEFUL and t["p_corrected"] < 0.05
 
-    helps = all(wins(o) for o in CONTROLS)
-    small = tests[f"job_only {outcome}"]["high"] < USEFUL
-    out = {"skills_help": helps, "skills_beat_labelling_the_job": helps and wins("job_first"),
-           "labelling_the_job_beats_skills": wins("job_first", -1), "no_useful_gain_over_job_only": small}
-    return {**out, "cannot_tell_if_skills_help": not helps and not small}
+    five = beats("skills_first", "job_only") and beats("skills_first", "same_text")
+    return {"basics_help": beats("basics", "job_only") and beats("basics", "same_text"),
+            "all_five_skills_help": five,
+            "the_two_halves_of_the_job_add_to_basics": five and beats("skills_first", "basics"),
+            "skills_beat_labelling_the_job": five and beats("skills_first", "job_first"),
+            "labelling_the_job_beats_skills": beats("skills_first", "job_first", -1),
+            "basics_have_no_useful_gain": tests["basics - job_only"]["high"] < USEFUL,
+            "all_five_skills_have_no_useful_gain": tests["skills_first - job_only"]["high"] < USEFUL}
 
 
-def main(name: str) -> dict:
-    cfg = tomllib.loads((ROOT / f"configs/{name}.toml").read_text())
-    names = [v["name"] for v in cfg["versions"]]
-    if set(names) != {"skills_first", *AGAINST}:
+def read(cfg: dict, name: str) -> tuple[dict, list[int]]:
+    """Every run of every whole repeat, after checking that each is the run that was planned."""
+    if {v["name"] for v in cfg["versions"]} != VERSIONS:
         raise SystemExit("this config does not hold the five planned versions")
-    path = lambda v, n, s: ROOT / f"results/runs/{name}/{v}-{n}-{s}.json"
-    whole = [s for s in cfg["seeds"] if all(path(v, n, s).exists() for v in names for n in cfg["labels"])]
+    lock = json.loads((ROOT / "results/lock.json").read_text())
+    for k, f in FILES.items():
+        if sha(f) != lock[k]:
+            raise SystemExit(f"the {k} changed after they were locked")
+    complete = ROOT / f"results/{name}_complete.json"
+    if not complete.exists():
+        raise SystemExit("the final runs are not complete")
+    listed = json.loads(complete.read_text())
+    key = lambda v, n, s: f"{v['name']}-{n}-{s}"
+    planned = {key(v, n, s) for v in cfg["versions"] for n in cfg["labels"] for s in cfg["seeds"]}
+    if set(listed["done"]) | set(listed["failed"]) != planned:
+        raise SystemExit("the list of finished runs does not cover the plan")
+    whole = [s for s in cfg["seeds"]
+             if all(key(v, n, s) in listed["done"] for v in cfg["versions"] for n in cfg["labels"])]
     if len(whole) < FEWEST:
-        raise SystemExit(f"only {len(whole)} whole seeds: too few to report")
-    runs = {(v, n, s): json.loads(path(v, n, s).read_text())
-            for v in names for n in cfg["labels"] for s in whole}
-    if len({(r["made_by"]["code_and_data"], r["pool"]) for r in runs.values()}) != 1:
-        raise SystemExit("the runs were made with different code, data or questions")
-    for (v, n, s), r in runs.items():
-        planned = next(x for x in cfg["versions"] if x["name"] == v)
-        if (r["version"], r["labels"], r["seed"], r["pool"]) != (planned, n, s, cfg["test_pool"]):
-            raise SystemExit(f"{v}-{n}-{s} is not the planned run")
+        raise SystemExit(f"only {len(whole)} whole repeats: too few to report")
+    base = {"code_and_data": lock["code_and_data"], "revision": REVISION,
+            **{k: v for k, v in cfg.items() if k not in ("versions", "seeds", "labels")}}
+    runs = {}
+    for v in cfg["versions"]:
+        for n in cfg["labels"]:
+            for s in whole:
+                r = json.loads((ROOT / f"results/runs/{name}/{key(v, n, s)}.json").read_text())
+                want = ({**base, "version": v}, v, n, s, cfg["test_pool"])
+                if (r["made_by"], r["version"], r["labels"], r["seed"], r["pool"]) != want:
+                    raise SystemExit(f"{key(v, n, s)} is not the planned run")
+                runs[v["name"], n, s] = r
+    return runs, whole
 
-    rows, out = load(cfg["test_pool"]), {"seeds": whole, "left_out": sorted(set(cfg["seeds"]) - set(whole))}
+
+def average(scores: list[dict]) -> dict:
+    return {k: st.mean(x[k] for x in scores) for k in scores[0]}
+
+
+def main(name: str = "final") -> dict:
+    cfg = tomllib.loads((ROOT / f"configs/{name}.toml").read_text())
+    runs, whole = read(cfg, name)
+    rows, names = load(cfg["test_pool"]), [v["name"] for v in cfg["versions"]]
     counts = {(v, n): stats.tables(rows, [runs[v, n, s]["answers"] for s in whole])
               for v in names for n in cfg["labels"]}
-    for n, label in ((250, "main_250"), (50, "secondary_50")):
-        tests = {f"{o} {k}": stats.compare(counts["skills_first", n][i], counts[o, n][i], score)
-                 for o in AGAINST for k, (i, score) in OUTCOMES.items()}
+    out = {"repeats": whole, "left_out": sorted(set(cfg["seeds"]) - set(whole)), "main": {}, "secondary": {}}
+    for group, n, outcome in GROUPS:
+        which, score = OUTCOMES[outcome]
+        tests = {f"{x} - {y}": stats.compare(counts[x, n][which], counts[y, n][which], score)
+                 for x, y in PAIRS}
         for k, p in stats.holm({k: t["p"] for k, t in tests.items()}).items():
             tests[k]["p_corrected"] = p
-        out[label] = {"tests": tests, "claims": {k: claims(tests, k) for k in OUTCOMES}}
-
-    def average(scores):
-        return {k: st.mean(x[k] for x in scores) for k in scores[0]}
+        out[group][f"{outcome} at {n}"] = tests
+    out["claims"] = claims(out["main"]["macro_f1 at 250"])
 
     out["averages"] = {v: {n: average([job_scores(rows, runs[v, n, s]["answers"]) for s in whole])
                            for n in cfg["labels"]} for v in names}
-    out["before_human_labels"] = {
-        v: average([job_scores(rows, runs[v, 250, s]["first_stage"]["job_before_labels"]) for s in whole])
-        for v in names if v != "job_only"}
+    first = {v: [runs[v, 250, s]["first_stage"] for s in whole] for v in names if v != "job_only"}
+    out["before_human_labels"] = {v: average([job_scores(rows, f["job_before_labels"]) for f in fs])
+                                  for v, fs in first.items()}
+    out["skills_on_validation"] = {
+        v: {"after_each_lesson": [average([f["skills_after_each_block"][i] for f in fs])
+                                  for i in range(len(fs[0]["skills_after_each_block"]))],
+            "after_250_labels": average([runs[v, 250, s]["skills"] for s in whole])}
+        for v, fs in first.items()}
     (ROOT / f"results/{name}_comparisons.json").write_text(json.dumps(out, indent=1))
     return out
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(sys.argv[1]), indent=1))
+    print(json.dumps(main(), indent=1))
