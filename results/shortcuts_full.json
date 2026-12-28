@@ -1,0 +1,32 @@
+{
+ "parts": {
+  "questions": 598,
+  "guessing": 0.333,
+  "word_counting": 0.421
+ },
+ "statistics": {
+  "questions": 170,
+  "guessing": 0.5,
+  "word_counting": 0.59
+ },
+ "difference": {
+  "questions": 598,
+  "guessing": 0.5,
+  "word_counting": 0.5
+ },
+ "direction": {
+  "questions": 364,
+  "guessing": 0.5,
+  "word_counting": 0.591
+ },
+ "find": {
+  "questions": 507,
+  "guessing": 0.25,
+  "word_counting": 0.791
+ },
+ "job, question only": {
+  "questions": 600,
+  "guessing": 0.333,
+  "word_counting": 0.325
+ }
+}

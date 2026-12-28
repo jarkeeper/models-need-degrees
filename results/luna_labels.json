@@ -1,0 +1,25 @@
+{
+ "recipe": {
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "kind": "extract",
+  "date": "2026-12-28T00:34:09.589395+00:00",
+  "prompt_sha256": "80bbb9efb7d46073faa53b2b2b89681091fe225bc6f8a648d6c21cff4026d00d"
+ },
+ "summaries": 25000,
+ "failed": 0,
+ "findings": 67814,
+ "labels": {
+  "none": 23697,
+  "down": 20602,
+  "up": 23515
+ },
+ "dropped": {
+  "p-value disagrees": 815,
+  "time point": 132,
+  "repeat": 48,
+  "missing or equal parts": 161
+ },
+ "summaries_with_findings": 20105,
+ "spent_usd_total": 7.215
+}
