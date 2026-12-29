@@ -10,7 +10,9 @@ repository and was not registered with an outside service.
 simply practising the job itself.** With 250 doctors' labels, skills first scored 89.5, job only 80.6 and
 job first 91.8.
 
-Most of that help is not from the basics. It comes from the two lessons that together give the job's answer.
+The three basic lessons alone gave about half of that gain over job only: 4.3 of 8.9 points. The two lessons
+that together give the job's answer added another 4.6. Even so, "basics help" is not a claim we can make,
+because basics only beat same text by 2.92 points and the bar was 3.
 
 ## Scores
 
@@ -69,9 +71,10 @@ come from that.
 
 - **Before any doctors' label**, job first already scores 91.4 and skills first 78.6. The doctors' labels add
   almost nothing to job first.
-- **Learned but not used.** For skills first, the answer built from its own two skill answers scores 90.5 at
-  250 labels, against 89.5 when asked directly. At 50 labels it is 89.7 against 88.3. The gap is small, and
-  the built answer is still below job first.
+- **Learned but not used.** For skills first, the answer built from its own two skill answers scores a little
+  better than its direct answer: 80.2 against 78.6 before any doctors' label, 89.7 against 88.3 with 50, and
+  90.5 against 89.5 with 250. So a little of what it learned goes unused. The built answer is still below job
+  first.
 - **Skills left at the end**, on the validation questions, for skills first with 250 labels: name the parts
   68.8, down from 91.8 after its own lesson. The other four are between 93 and 97.
 
@@ -80,7 +83,8 @@ come from that.
 Two separate sessions of GPT 6.3 Astra got the raw answers and the written definitions, not our code or our
 scores, and each wrote its own scoring code ([results/check](results/check)). All 60 averages and all 24
 gaps are the same as ours, and so are all eight claims. Each chose its own way of working out the
-intervals. Their ends differ from ours by at most 0.3 points, and no result changes. The check covers the scoring. It
+intervals. So the interval ends differ from ours by up to 0.3 points, and some of the
+second session's p-values are larger (at most 0.002 in the main group). No win or claim changes. The check covers the scoring. It
 does not cover the training code, the first-stage labels or which questions are in the pools.
 
 ## Limits
