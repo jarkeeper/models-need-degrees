@@ -8,7 +8,8 @@ result go up, go down, or make no clear difference?
 
 **The answer.** Teaching the skills first helped a lot compared with no first stage: 89.5 against 80.6 macro
 F1, with 250 doctors' labels. It did not beat practising the job itself on the same findings, which scored
-91.8. [RESULTS.md](RESULTS.md) has every result and its limits. [PLAN.md](PLAN.md) has the rules, fixed
+91.8. [RESULTS.md](RESULTS.md) has every result and its limits.
+[OBSERVATIONS.md](OBSERVATIONS.md) has everything else we noticed, and how sure each part is. [PLAN.md](PLAN.md) has the rules, fixed
 before the final runs, and the pilot.
 
 ## What is here
