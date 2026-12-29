@@ -1,0 +1,30 @@
+{
+ "recipe": {
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "kind": "ask",
+  "date": "2026-12-29T20:24:29.657315+00:00",
+  "prompt_sha256": "e157f1bc595f4f5f73de1415ac54c4c81f0ecbfcd4b10daaea9fd0deaa222904"
+ },
+ "questions": 2088,
+ "accuracy": 0.921455938697318,
+ "macro_f1": 0.9210189636138498,
+ "evidence_matches_doctors": 0.9319923371647509,
+ "confusion_rows_doctor_cols_luna": [
+  [
+   607,
+   29,
+   49
+  ],
+  [
+   14,
+   553,
+   34
+  ],
+  [
+   20,
+   18,
+   764
+  ]
+ ]
+}
