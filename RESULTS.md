@@ -62,7 +62,7 @@ Gaps in points, with 95% intervals. Each column was corrected on its own.
 | Skills first over basics only | 6.3 (4.7 to 7.8) | 9.6 (7.5 to 11.6) | 19.7 (15.0 to 24.4) |
 | Basics only over job only | 3.1 (1.2 to 5.0) | 10.4 (7.4 to 13.3) | 1.4 (-3.7 to 6.5) |
 | Basics only over same text | 4.4 (2.3 to 6.6) | 14.0 (11.2 to 16.8) | 20.5 (14.2 to 26.8) |
-| Skills first over job first | -7.1 (-8.5 to -5.7) | -3.0 (-4.2 to -1.9) | -13.4 (-15.6 to -11.3) |
+| Skills first over job first | -7.1 (-8.5 to -5.7) | -3.0 (-4.2 to -1.9) | -13.4 (-15.6 to -11.2) |
 
 Job first practised with about twice as many swapped questions, so its lead on "right both ways round" may
 come from that.
