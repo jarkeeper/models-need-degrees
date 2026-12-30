@@ -34,3 +34,10 @@ def test_copying_counts_only_where_luna_is_wrong():
 def test_answers_in_another_order_are_refused():
     with pytest.raises(ValueError):
         describe.kinds(ROWS, answers(*[("up", "down")] * 5)[::-1])
+
+
+def test_a_rerun_without_lunas_answers_keeps_that_part():
+    old = {"versions": {"basics": {"50": {"mistakes": 1, "luna": {"luna_mistakes": 2}}}}}
+    new = {"versions": {"basics": {"50": {"mistakes": 3}, "250": {"mistakes": 4}}}}
+    assert describe.keep_luna(new, old)["versions"]["basics"] == {
+        "50": {"mistakes": 3, "luna": {"luna_mistakes": 2}}, "250": {"mistakes": 4}}

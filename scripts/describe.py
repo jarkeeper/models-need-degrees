@@ -2,7 +2,7 @@
 
 Written after the final scores were seen, so everything here is unplanned and supports no claim. It reads
 the saved answers and trains nothing. gpt-6-luna's own answers are private, so without them that part is
-left out.
+kept as it was last worked out.
 """
 
 import json
@@ -52,6 +52,16 @@ def copied(rows: list[dict], got: list[dict], luna: dict[str, str]) -> dict[str,
             "right_where_luna_is_right": st.mean(x == y for y, x, t in pairs if t == y)}
 
 
+def keep_luna(new: dict, old: dict) -> dict:
+    """Without luna's private answers, carry over what was worked out when they were there."""
+    for v, sets in new["versions"].items():
+        for name, res in sets.items():
+            was = old.get("versions", {}).get(v, {}).get(name, {})
+            if "luna" not in res and "luna" in was:
+                res["luna"] = was["luna"]
+    return new
+
+
 def main() -> dict:
     rows = load("locked")
     luna = {d["id"]: d["luna"] for d in map(json.loads, LUNA.read_text().splitlines())} if LUNA.exists() else None
@@ -78,5 +88,7 @@ def main() -> dict:
 
 if __name__ == "__main__":
     result = main()
-    (ROOT / "results/describe.json").write_text(json.dumps(result, indent=1) + "\n")
+    path = ROOT / "results/describe.json"
+    result = keep_luna(result, json.loads(path.read_text()) if path.exists() else {})
+    path.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))

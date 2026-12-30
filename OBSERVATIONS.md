@@ -39,11 +39,14 @@ swapped.
 
 | Expected | When we said it | What happened |
 |---|---|---|
-| Skills first and job first roughly tie | Before any run | Skills first was behind in all 10 repeats, by 1.5 to 3.9 points. Under our 3-point bar, so no claim either way |
+| Skills first and job first roughly tie | Before any run, not recorded here | Skills first was behind in all 10 repeats, by 1.5 to 3.9 points. Under our 3-point bar, so no claim either way |
 | That pair ends as "we cannot tell" | After the pilot | Right. The gap is clear of zero but too small to count under our rules |
-| Skills do best on the swap score | Before any run | **Wrong against job first**, which led by 7.1. Right against job only (9.4 ahead) and same text (10.7 ahead) |
+| Skills do best on the swap score | Before any run, not recorded here | **Wrong against job first**, which led by 7.1. Right against job only (9.4 ahead) and same text (10.7 ahead) |
 | Skills first is about 6 points above job only | After the pilot | It was 8.9 |
-| Beating fake skills would be a useful test | Before the pilot | Wrong. Fake skills did so badly that beating them proves little, so basics only replaced them |
+| Beating fake skills would be a useful test | Before the pilot, not recorded here | Wrong. Fake skills did so badly that beating them proves little, so basics only replaced them |
+
+"Not recorded here" means it was an informal expectation that was never committed to this repository. A report
+should not present those three as predictions. The two "after the pilot" ones are in [PLAN.md](PLAN.md).
 
 ## 3. What we can claim
 
@@ -98,9 +101,10 @@ Same text is the fairer one, because job only never saw the extra summaries.
 
 **Unplanned**
 
-- **Doctors' labels mainly steady skills first.** Its 10 repeats run from 59.8 to 85.1 before any label, a
-  spread (standard deviation) of 7.1 points. With 50 labels the spread is 0.8, and the worst starter ends up
-  as good as the rest.
+- **Doctors' labels lift skills first and make its repeats alike.** With 50 labels every repeat rose, by 3.5
+  to 28.5 points, or 9.7 on average. The spread (standard deviation) fell from 7.1 points to 0.8. Most of
+  that early spread is one low repeat at 59.8. The other nine ran from 76.3 to 85.1, a spread of 2.8. The low
+  one reached 88.3 with 50 labels, in line with the rest.
 - **Basics only answers "no clear difference" 99.5% of the time** before it sees a doctors' label. It was
   never taught to answer the job question, so its 19.5 means "always gives the same answer", not "worse than
   guessing at medicine".
@@ -113,7 +117,8 @@ them together for this exact question.
 ## 6. What kinds of mistakes each version makes
 
 **Unplanned.** With 250 doctors' labels. Average mistakes per run, out of 2,088 questions
-([results/describe.json](results/describe.json)).
+([results/describe.json](results/describe.json)). The last column is out of the 2,014 that do not compare with a
+time point.
 
 | Version | All mistakes | Opposite direction | Said there was a difference, there was none | Missed a real difference | Right, but fails the swap |
 |---|---:|---:|---:|---:|---:|
@@ -137,9 +142,10 @@ them together for this exact question.
 practised turning "up" into "down". That may explain much of its swap lead. We did not run a version that
 evens this out.
 
-## 7. Does job first just copy luna?
+## 7. Does job first pick up luna's mistakes?
 
-**Unplanned.** luna disagrees with the doctors on 164 of the 2,088 questions.
+**Unplanned.** No version saw luna's answers to these questions. So this asks whether learning from luna's
+labels on other summaries passed on its habits. luna disagrees with the doctors on 164 of the 2,088 questions.
 
 | On those 164 questions, with 250 labels | Gives luna's answer | Gives the doctors' answer |
 |---|---:|---:|
@@ -149,8 +155,9 @@ evens this out.
 | Skills first | 30.3% | 60.2% |
 | Job first | 32.6% | 60.8% |
 
-- Job first repeats luna's answer only about 5 points more often than a model that never saw luna's labels.
-  So it does not look like it mostly copied its teacher's mistakes.
+- Job first gives luna's answer about 5 points more often than the two versions that never saw its labels. It
+  was higher than job only in 9 of 10 repeats and than same text in all 10. So it may have picked up some of
+  luna's habits, but most of the overlap is there without them. No interval was worked out.
 - It makes about as many mistakes as luna, 169 against 164, but about 105 of them are on questions luna got
   right.
 - We have not read these 164 questions. Some may be mistakes in the doctors' labels.
@@ -198,7 +205,8 @@ compared it with its direct answer.
 | 50 labels | 88.3 | 89.7 | 1.5 |
 | 250 labels | 89.5 | 90.5 | 1.0 |
 
-- A little of what it learned goes unused, and less as it sees more labels. No test was run on these gaps.
+- The built answer was ahead in 7 of 10 repeats with no labels, all 10 with 50, and 9 with 250. So a little of
+  what it learned goes unused. No interval was worked out for these gaps.
 - The built answer still does not reach job first.
 - For every other version the built answer is worse than the direct one.
 
@@ -210,9 +218,9 @@ compared it with its direct answer.
   88.0 to 91.5, job first 90.1 to 93.0, same text 84.2 to 84.4.
 - **Pointing at the evidence is not why skills work.** Replacing "find the sentence" with more "name the
   parts" changed little: 90.4 against 91.5 with 250 labels, 90.2 against 90.0 with 50.
-- **Fake skills did great harm.** Five useless questions of the same shape gave 48.5, against 85.4 for no
-  early lessons at all. The model did learn to answer them. So early training is not harmless by default:
-  what is in it matters. We do not know why it did so badly.
+- **Fake skills scored far lower.** Five useless questions of the same shape gave 48.5, against 85.4 for no
+  early lessons at all. The model did learn to answer them. We do not know why it did so badly, and we have not
+  ruled out a fault in that version. Nothing should be concluded from it.
 - **Skills may replace a lot of doctors' labels.** Skills first with 50 labels scored 90.0. An earlier run of
   job only with 1,000 labels scored 89.1 on the same questions. The settings differ, so this is only a hint.
 - **Finding the evidence is part of the difficulty.** Given only the evidence sentence, job only scored 87.9
@@ -278,7 +286,7 @@ Say all of these in any report.
 ## 16. Questions this leaves open
 
 1. Would skills first catch up on the swap score if it practised as many swapped questions as job first?
-2. Why did fake skills do so much harm?
+2. Why did fake skills score so low? Is it a real effect or a fault?
 3. Is job first still ahead when the teacher's labels are worse?
 4. Does the order of the lessons matter, given that the first skill fades most?
 5. Does mixing the lessons, or keeping some skill practice to the end, stop that fading?
@@ -294,6 +302,10 @@ Say all of these in any report.
 | 10 | [results/pilot.json](results/pilot.json), [results/baseline.json](results/baseline.json) |
 | 11 | [results/luna_locked.json](results/luna_locked.json), [luna_validation](results/luna_validation.json), [luna_labels](results/luna_labels.json), [codex_check](results/codex_check.json), [codex_try](results/codex_try.json), [codex_pilot](results/codex_pilot.json), [shortcuts_full](results/shortcuts_full.json) |
 | Codex check | [results/check](results/check) |
+
+Section 7 needs luna's own answers, which are not in this repository, so a reader cannot rebuild it. Some
+figures are not in a result file and were worked out from the raw answers: how many repeats rose and by
+how much in section 5, how many repeats were ahead in sections 7 and 9, and the spread without the low repeat.
 
 **Still to do before a report cites earlier studies:** read each one. The notes gathered at the start of the
 project have not been checked, so no number from them appears here.
