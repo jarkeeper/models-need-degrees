@@ -1,0 +1,12 @@
+# The extra check in miniature on validation questions, to find faults. Its scores mean nothing.
+rehearsal_tests = 24
+test_pool = "validation"
+seeds = [3]
+labels = [50, 250]
+batch = 32
+label_batch = 16
+versions = [
+  { name = "same_text_40", first = "blanks", findings = 100, lr_first = 1e-05, lr = 3e-05, epochs = 3 },
+  { name = "same_text_10", first = "blanks", findings = 100, lr_first = 1e-05, lr = 3e-05, epochs = 2 },
+  { name = "job_only_10", first = "none", lr = 3e-05, epochs = 2 },
+]
