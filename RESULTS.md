@@ -64,6 +64,9 @@ Gaps in points, with 95% intervals. Each column was corrected on its own.
 | Basics only over same text | 4.4 (2.3 to 6.6) | 14.0 (11.2 to 16.8) | 20.5 (14.2 to 26.8) |
 | Skills first over job first | -7.1 (-8.5 to -5.7) | -3.0 (-4.2 to -1.9) | -13.4 (-15.6 to -11.2) |
 
+With 50 labels, part of each gap to same text came from its fewer passes over the doctors' labels. See the
+[extra check](#extra-check-done-after-we-saw-the-results).
+
 Job first practised with about twice as many swapped questions, so its lead on "right both ways round" may
 come from that.
 
@@ -87,6 +90,58 @@ intervals. So the interval ends differ from ours by up to 0.3 points, and some o
 second session's p-values are larger (at most 0.002 in the main group). No win or claim changes. The check covers the scoring. It
 does not cover the training code, the first-stage labels or which questions are in the pools.
 
+## Extra check, done after we saw the results
+
+**This was not part of the locked plan.** We already knew the final results, and the locked questions had been
+used once. The rule was committed before any of these runs began (commit `abdd410`, in
+[EXTRA_CHECK.md](EXTRA_CHECK.md)). All 60 runs finished, none failed, and they were scored once, on 30 December
+2026. The tables above are unchanged.
+
+**Why.** Job only read the doctors' labels 40 times, and every other version read them 10 times. Same text may have
+scored low only because it had fewer passes.
+
+**The rule.** Our claim that skills beat same text stands only if skills first is at least 3 points ahead of same
+text with 40 passes, in macro F1 with 250 labels, with a corrected p below 0.05.
+
+**Result: the claim stands.** Skills first is ahead by **7.4 points** (5.5 to 9.3, corrected p below 0.0001), and
+ahead in all 10 repeats. The original gap was 7.5. No new claim is added.
+
+| Version | Passes | 250 labels: macro F1 | Right both ways round | 50 labels: macro F1 | Right both ways round |
+|---|---:|---:|---:|---:|---:|
+| Skills first, original | 10 | 89.5 | 84.1 | 88.3 | 77.4 |
+| Same text, original | 10 | 82.0 | 73.4 | 64.7 | 37.2 |
+| Same text, trained again | 10 | 82.3 | 73.8 | 66.0 | 40.1 |
+| Same text, trained again | 40 | 82.1 | 75.5 | 70.9 | 59.1 |
+| Job only | 10 | 80.6 | 72.6 | 62.6 | 36.1 |
+| Job only, original | 40 | 80.6 | 74.7 | 68.3 | 56.3 |
+
+- **The rerun matches the original.** Same text with 10 passes averages 82.3 against 82.0, inside the 1 point set
+  beforehand. It is not an exact copy: single repeats differ by up to 3.6 points with 250 labels and 9.9 with 50.
+- **With 250 labels, passes hardly change macro F1:** 0.2 points lower with 40 for same text (-2.2 to 1.8), and no
+  change for job only (-1.6 to 1.5). They add about 2 points to "right both ways round" for each.
+- **With 50 labels, passes matter.** Forty passes add 4.9 points to same text (1.9 to 7.9) and 5.7 to job only
+  (2.3 to 9.1). They add 19.0 and 20.2 points to "right both ways round".
+- **So the original 50-label gaps to same text were too big.** Part of them came from the passes:
+
+| Gap in points | Same text, 10 passes (original) | Same text, 40 passes |
+|---|---:|---:|
+| Skills first, 250 labels, macro F1 | 7.5 (6.0 to 9.1) | **7.4 (5.5 to 9.3)** |
+| Skills first, 250 labels, both ways round | 10.7 (8.8 to 12.6) | 8.5 (6.7 to 10.4) |
+| Skills first, 50 labels, macro F1 | 23.5 (21.1 to 26.0) | 17.4 (14.1 to 20.7) |
+| Skills first, 50 labels, both ways round | 40.2 (34.7 to 45.6) | 18.3 (14.6 to 22.0) |
+| Basics only, 250 labels, macro F1 | 2.9 (1.4 to 4.4) | 2.8 (0.9 to 4.6) |
+| Basics only, 250 labels, both ways round | 4.4 (2.3 to 6.6) | 2.3 (0.5 to 4.1) |
+| Basics only, 50 labels, macro F1 | 14.0 (11.2 to 16.8) | 7.8 (4.6 to 11.1) |
+| Basics only, 50 labels, both ways round | 20.5 (14.2 to 26.8) | -1.3 (-7.0 to 4.3) |
+
+Only the bold gap decides a claim. "Basics help" is still not shown: 2.8 is under the bar of 3 as well.
+
+**Limits of this check.** Forty passes was the best of three tries for job only, and was never tuned for same text.
+Skills first, basics only and job first were not run with 40 passes. The locked questions had been used before, so this is
+weaker evidence than the main result. A second scoring script, written before any of these runs ended, got the same
+averages and gaps ([results/check/score_extra.py](results/check/score_extra.py)). Its intervals differ from ours by at
+most 0.4 points.
+
 ## Limits
 
 - One model, one job, one source of doctors' questions.
@@ -102,4 +157,5 @@ does not cover the training code, the first-stage labels or which questions are 
 - Nothing here tests the order of the lessons.
 
 Every score is in [results/final_comparisons.json](results/final_comparisons.json), and every run's answers
-are in [results/runs/final](results/runs/final).
+are in [results/runs/final](results/runs/final). The extra check is in
+[results/extra_comparisons.json](results/extra_comparisons.json) and [results/runs/extra](results/runs/extra).

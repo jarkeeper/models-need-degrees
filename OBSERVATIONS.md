@@ -12,6 +12,7 @@ disagrees with them, they are right.
 | **Secondary** | Planned before the final runs, but supports no claim |
 | **Unplanned** | Worked out after the scores were seen. A pattern to describe, not a finding |
 | **Pilot** | Three repeats or fewer on the validation questions. Used for decisions only |
+| **Extra check** | Planned after the final scores were seen, with its rule fixed before its runs began |
 | **Guess** | Our explanation. Not tested |
 
 Unless a line says otherwise, scores are macro F1 out of 100, averaged over 10 repeats on the 2,088 locked
@@ -58,6 +59,10 @@ at least 3 points.
 - **The two job lessons beat more practice at naming the parts.** Skills first is 4.6 points over basics
   only (3.4 to 5.8), ahead in all 10 repeats.
 
+**Extra check.** Both claims need skills first to beat same text, which had fewer passes over the doctors' labels
+than job only. With 40 passes for same text, skills first still leads by 7.4 points (5.5 to 9.3), in all 10
+repeats. The rule for this was fixed after the final scores were known, so say so. It adds no new claim.
+
 **What we cannot claim**
 
 - **Basics help.** They beat job only by 4.3 points (2.7 to 5.9), but beat same text by only 2.92 (1.4 to
@@ -90,6 +95,16 @@ Same text is the fairer one, because job only never saw the extra summaries.
 - With 50 labels, same text (64.7) scored below job only (68.3), and its swap score was far lower (37.2
   against 56.3). Do not read this as "reading the text hurts". Job only got 160 steps on those labels and
   every other version got 40, because that suited each best in tuning.
+
+**Extra check** ([RESULTS.md](RESULTS.md#extra-check-done-after-we-saw-the-results))
+
+- **The number of passes explains that.** With 40 passes each, same text (70.9) is no longer below job only (68.3).
+  With 10 each, it is 66.0 against 62.6. Neither gap is clear of zero.
+- **With 50 labels, 40 passes help both a lot**, mostly on the swap score: 19.0 points for same text and 20.2 for
+  job only. With 250 labels they hardly change macro F1.
+- So the original 50-label gaps to same text were too big. Skills first leads it by 17.4, not 23.5, and by 18.3 on
+  the swap score, not 40.2. Basics only no longer leads it on the swap score (-1.3, from -7.0 to 4.3).
+- We did not run skills first, basics only or job first with 40 passes, so we do not know if they would gain too.
 
 ## 5. Before any doctors' label
 
@@ -242,7 +257,10 @@ compared it with its direct answer.
 ## 12. Observations about running it
 
 - All 100 final runs finished, with no second tries. The pilot was 114 runs and the baseline 30.
-- luna cost $7.43 in total. The rented GPU cost about $64 in total, worked out from hours, not from a bill.
+- luna cost $7.43 in total. The rented GPU cost about $64 for the plan and about $11 for the extra check, worked
+  out from hours, not from a bill.
+- The extra check was 60 more runs, with no second tries. Training same text again gave a close average (82.3
+  against 82.0) but not the same answers: 90.8% agreed with 250 labels, and 82.3% with 50.
 - The first stage took about half an hour per run. Training on the doctors' labels took one to three minutes.
 - Two separate Codex sessions got the same 60 averages, 24 gaps and 8 claims from the raw answers. They
   checked the scoring only.
@@ -258,6 +276,7 @@ Say all of these in any report.
 - "Labelling the job beats skills" was added as a claim, because the pilot pointed that way.
 - 87 summaries sharing a trial number with a doctors' article were removed. The pilot was run with them.
 - The plan was locked in this repository. It was not registered with an outside service.
+- An extra check on passes over the doctors' labels was added after the final scores were seen.
 
 ## 14. Limits
 
@@ -281,6 +300,7 @@ Say all of these in any report.
 | Basics give half the gain | About half against job only, about two fifths against same text |
 | Small models beat large ones | The small model came close to its teacher on this job: 91.8 against 92.1 |
 | Doctors' labels are not needed | They added 0.4 points to job first here, and were needed to check everything |
+| Skills first beat same text by 23.5 points with 50 labels | It led by 17.4 once same text had 40 passes, in an extra check done after the results |
 | Registered in advance | Fixed in advance in this repository, not registered elsewhere |
 
 ## 16. Questions this leaves open
@@ -299,6 +319,7 @@ Say all of these in any report.
 |---|---|
 | 1 to 5, 8, 9 | [results/final_comparisons.json](results/final_comparisons.json) |
 | 5 to 7 (unplanned) | [results/describe.json](results/describe.json), made by [scripts/describe.py](scripts/describe.py) |
+| Extra check | [results/extra_comparisons.json](results/extra_comparisons.json), made by [scripts/extra_score.py](scripts/extra_score.py) |
 | 10 | [results/pilot.json](results/pilot.json), [results/baseline.json](results/baseline.json) |
 | 11 | [results/luna_locked.json](results/luna_locked.json), [luna_validation](results/luna_validation.json), [luna_labels](results/luna_labels.json), [codex_check](results/codex_check.json), [codex_try](results/codex_try.json), [codex_pilot](results/codex_pilot.json), [shortcuts_full](results/shortcuts_full.json) |
 | Codex check | [results/check](results/check) |
