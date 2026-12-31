@@ -8,9 +8,15 @@ result go up, go down, or make no clear difference?
 
 **The answer.** Teaching the skills first helped a lot compared with no first stage: 89.5 against 80.6 macro
 F1, with 250 doctors' labels. It did not beat practising the job itself on the same findings, which scored
-91.8. [RESULTS.md](RESULTS.md) has every result and its limits.
-[OBSERVATIONS.md](OBSERVATIONS.md) has everything else we noticed, and how sure each part is. [PLAN.md](PLAN.md) has the rules, fixed
-before the final runs, and the pilot.
+91.8.
+
+**What to read**
+
+- [RESULTS.md](RESULTS.md): every result and its limits.
+- [OBSERVATIONS.md](OBSERVATIONS.md): everything else we noticed, and how sure each part is.
+- [PLAN.md](PLAN.md): the rules, fixed before the final runs, and the pilot. [REGISTRATION.md](REGISTRATION.md) has
+  the same plan in more detail, with the hashes of the locked files. It was not registered with an outside service.
+- [EXTRA_CHECK.md](EXTRA_CHECK.md): the rule for one more check, planned after we saw the results.
 
 ## What is here
 
